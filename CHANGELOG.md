@@ -2,6 +2,12 @@
 
 ## 0.3.0-alpha
 
+- Move apps to their newest version with `vapor upgrade [product]…` or `update`, with `--pre`, `--allow-clash`, `--yes` and `--dry-run`. The version before stays on the disk, and a stop at any point leaves the old or the new one.
+- Go back to the version before with `vapor rollback <product>`, without a download. The version left is skipped until a newer one comes out, or it is named.
+- `vapor install name@version` changes to that version, also to an older one.
+- A pulled version is left for an older one only after a yes, and `rollback` asks before it goes back to one.
+- `vapor list` says when a product was rolled back.
+- Commands and shortcuts follow the version, pinned Windows shortcuts too. What a version no longer has is deleted.
 - Take apps off with `vapor remove <product>…` or `uninstall`, with `--dry-run`. What an app keeps stays, and `--purge` deletes it after asking, or with `--yes`.
 - A removal stops with code 7 while a program of the app is open. A stop at any point leaves it installed or removed.
 - Version folders that no record names, and the commands and shortcuts of a product without a record, are cleared away. A version with a running program stays until it is closed.

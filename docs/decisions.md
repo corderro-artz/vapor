@@ -4,6 +4,16 @@ What was decided after [the design](design.md) was settled, newest first. The re
 
 ## December 28, 2026: step 3
 
+- **The record keeps the commands, shortcuts and kept folders of the version before,** under `previous`. Without them a rollback would need the catalog that described that version. The format stays 1, since nothing is released.
+- **A change of version is an install beside the old one, or a switch to what is on the disk.** `rollback`, and naming the version before, only write the record and then commands and shortcuts. Both go through the same steps, so both end in the old or the new version.
+- **A command or shortcut that the new version hasn't is deleted** if it still leads to the version before. One you made yourself under another name stays.
+- **A version before that is gone from the disk doesn't count.** `rollback` ends with 3, and naming it downloads it again.
+- **Only a rollback skips a version.** After `install name@older`, a plain `upgrade` takes the newest again.
+- **A rollback is refused if another product has a command of that version now.** It never takes one away.
+- **Leaving a pulled version needs a yes only for an older one.** `rollback` to a pulled version needs one too. If no catalog can be read, not even a saved one, it goes back without asking.
+- **`upgrade` leaves alone what its catalog no longer has** and says why. A damaged record is a failure for that product, which `install` mends.
+- **Pinned copies of a shortcut are changed by every run that changes something,** so one that a stopped run missed follows later. Only those that start a program of the same product are touched.
+- **CI gets its second version from a file in this repository,** `.github/catalog/nfty-2.12.0.json`, added to a copy of the public catalog for the run. The catalog itself keeps one version of each product.
 - **A removal is the record first, then the usual cleanup.** The routine that mends a stopped install also deletes version folders that no record names, and the commands and shortcuts that lead into a product without a record. A link of your own into a product that is installed stays.
 - **A program is open when its file is in the product's folder,** on every system. vapor asks the running programs where their files are. Those of other accounts don't tell, and don't count.
 - **A version with an open program stays** until a later run, also on Linux and macOS, where deleting it would work.
