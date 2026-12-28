@@ -13,4 +13,4 @@
   web apps
   site                           Installs through your browser
 
-  info · search · help
+  install · list · info · search · help

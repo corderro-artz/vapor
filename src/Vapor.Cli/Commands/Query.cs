@@ -8,19 +8,24 @@ internal sealed record Result(string Command, IReadOnlyList<Item> Items, Problem
 
 internal sealed record Item(string Source, Product Product, string Platform, SemVersion? Requested = null)
 {
+    internal SemVersion? Installed { get; init; }
     internal SemVersion? Newest => Product.Newest(Platform);
     internal IEnumerable<Release> Versions => Requested is { } version
         ? Product.Versions.Where(r => r.Version == version)
         : Product.Versions.Take(5);
 }
 
-internal sealed record Query(string Command, string? Argument, string Platform)
+/// <param name="Command">The word people type.</param>
+/// <param name="Argument">What comes after it.</param>
+/// <param name="Platform">This computer.</param>
+/// <param name="Installed">The version of a product that is here.</param>
+internal sealed record Query(string Command, string? Argument, string Platform, Func<string, ProductId, SemVersion?> Installed)
 {
     internal Result Run(Catalog catalog) => Command switch
     {
         "search" => Search(catalog, Argument!),
         "info" => Info(catalog, Argument!),
-        _ => new(Command, catalog.Products.Select(p => new Item(catalog.Name, p, Platform)).ToArray()),
+        _ => new(Command, catalog.Products.Select(p => ItemOf(catalog, p)).ToArray()),
     };
 
     private Result Search(Catalog catalog, string text)
@@ -28,22 +33,21 @@ internal sealed record Query(string Command, string? Argument, string Platform)
         var items = catalog.Products.Where(p => p.Id.ToString().Contains(text, StringComparison.OrdinalIgnoreCase)
             || p.Name.Contains(text, StringComparison.OrdinalIgnoreCase)
             || p.Summary.Contains(text, StringComparison.OrdinalIgnoreCase))
-            .Select(p => new Item(catalog.Name, p, Platform)).ToArray();
+            .Select(p => ItemOf(catalog, p)).ToArray();
         return items.Length == 0 ? new(Command, [], Problem.NoProduct) : new(Command, items);
     }
 
-    private Result Info(Catalog catalog, string name)
+    private Result Info(Catalog catalog, string name) => Names.Find(catalog, name) switch
     {
-        var parts = name.Split('@', 2);
-        var id = parts[0];
-        var prefix = catalog.Name + "/";
-        if (id.StartsWith(prefix, StringComparison.Ordinal)) id = id[prefix.Length..];
-        var product = catalog.Products.FirstOrDefault(p => p.Id.ToString() == id);
-        if (product is null) return new(Command, [], Problem.NoProduct);
-        if (parts.Length == 1) return new(Command, [new(catalog.Name, product, Platform)]);
-        if (SemVersion.Parse(parts[1]) is not { } version) return new(Command, [], Problem.NoVersion);
-        if (!product.Versions.Any(r => r.Version == version) && !product.Pulled.ContainsKey(version))
-            return new(Command, [], Problem.NoVersion);
-        return new(Command, [new(catalog.Name, product, Platform, version)]);
-    }
+        Problem problem => new(Command, [], problem),
+        Found found => found.Version is { } version && !Exists(found.Product, version)
+            ? new(Command, [], Problem.NoVersion)
+            : new(Command, [ItemOf(catalog, found.Product) with { Requested = found.Version }]),
+    };
+
+    private static bool Exists(Product product, SemVersion version) =>
+        product.Versions.Any(release => release.Version == version) || product.Pulled.ContainsKey(version);
+
+    private Item ItemOf(Catalog catalog, Product product) =>
+        new(catalog.Name, product, Platform) { Installed = Installed(catalog.Name, product.Id) };
 }

@@ -1,0 +1,21 @@
+﻿<ESC>[?25l  download   ────────────────────────    0%  0 of 85 MB                 
+  check      waiting                                                    
+  unpack     waiting                                                    
+  finish     waiting                                                    
+<ESC>[4A  download   done  85 MB                                                
+  check      working                                                    
+  unpack     waiting                                                    
+  finish     waiting                                                    
+<ESC>[4A  download   done  85 MB                                                
+  check      done                                                       
+  unpack     working                                                    
+  finish     waiting                                                    
+<ESC>[4A  download   done  85 MB                                                
+  check      done                                                       
+  unpack     done  210 MB                                               
+  finish     working                                                    
+<ESC>[4A  download   done  85 MB                                                
+  check      done                                                       
+  unpack     done  210 MB                                               
+  finish     done                                                       
+<ESC>[?25h

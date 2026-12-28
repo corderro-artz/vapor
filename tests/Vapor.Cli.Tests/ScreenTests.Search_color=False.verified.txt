@@ -3,4 +3,4 @@
   libraries
   lib             0.3.0-beta.2   .NET, npm
 
-  info · search · help
+  install · list · info · search · help

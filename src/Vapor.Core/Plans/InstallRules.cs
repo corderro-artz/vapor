@@ -13,7 +13,7 @@ public static class InstallRules
     public static Answer<Choice> Choose(InstallRequest request, InstalledProduct? installed)
     {
         var product = request.Product;
-        if (product.Kind == Kind.Library) return Problem.IsLibrary;
+        if (product.Kind == Kind.Library) return Problem.IsLibrary with { Detail = $"vapor add {product.Id}" };
         if (product.Kind != Kind.App) return Problem.KindNotYet;
         if (installed is not null) return Compare(request, installed);
 

@@ -7,19 +7,15 @@ namespace Vapor.Cli.Screen;
 
 internal sealed class TextScreen(IAnsiConsole console)
 {
-    private bool Narrow => console.Profile.Width < 64;
-    private void Line(string value = "")
-    {
-        var text = SafeText.Display(value);
-        if (text.Length > console.Profile.Width && text.TrimStart().Length > console.Profile.Width)
-            text = text.TrimStart();
-        console.Write(new Text(text + Environment.NewLine));
-    }
+    private readonly Lines _lines = new(console);
+
+    private bool Narrow => _lines.Narrow;
+
+    private void Line(string value = "") => _lines.Line(value);
 
     internal void Write(Result result)
     {
-        var color = console.Profile.Capabilities.ColorSystem == ColorSystem.Standard ? Color.Red : new Color(214, 60, 82);
-        console.Write(new Text(Narrow ? "# " : "■ ", new Style(color)));
+        _lines.Square();
         if (result.Command == "info")
         {
             Info(result.Items[0]);
@@ -33,7 +29,7 @@ internal sealed class TextScreen(IAnsiConsole console)
             foreach (var item in group) Row(item);
         }
         Line();
-        Line(Narrow ? "  info | search | help" : "  info · search · help");
+        Line(Narrow ? "  install | list | info | search | help" : "  install · list · info · search · help");
     }
 
     private static string Heading(Kind kind) => kind switch
@@ -68,6 +64,7 @@ internal sealed class TextScreen(IAnsiConsole console)
         if (p.Pwa is { } pwa) Line("  Manifest " + pwa.Manifest);
         if (p.Kind == Kind.Web) return;
         Line();
+        if (item.Installed is { } installed) Line($"  Installed: {installed}");
         Line("  " + (item.Newest is { } newest ? $"Newest for this computer: {newest}" : Labels.Platforms(p)));
         if (Labels.UsesFallback(item))
             Line("  Using win-x64 on Windows Arm.");
