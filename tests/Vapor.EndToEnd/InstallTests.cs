@@ -27,7 +27,7 @@ public sealed class InstallTests : IDisposable
 
         Assert.Equal(["two words", "\"", "%PATH%"], await StartAsync("tool", "two words", "\"", "%PATH%"));
         Assert.Empty(Directory.GetFiles(_home.At("cache")));
-        if (!OperatingSystem.IsMacOS()) Assert.StartsWith("tool app.", Path.GetFileName(Assert.Single(Directory.GetFiles(_home.At("shortcuts")))), StringComparison.Ordinal);
+        if (!OperatingSystem.IsMacOS()) Assert.Contains("tool app.", Path.GetFileName(Assert.Single(Directory.GetFiles(_home.At("shortcuts")))), StringComparison.Ordinal);
 
         var listed = Assert.Single(Home.Results(await _home.OfflineAsync("list", "--json")));
         Assert.Equal("1.0.0", listed.GetProperty("version").GetString());

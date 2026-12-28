@@ -32,8 +32,9 @@ app() {
   echo "::endgroup::"
 }
 
+# On Linux the file is called vapor-<name>.desktop.
 shortcut() {
-  test -n "$(find "$VAPOR_HOME/shortcuts" -type f -name "$1.*")" || fail "there is no shortcut $1"
+  test -n "$(find "$VAPOR_HOME/shortcuts" -type f \( -name "$1.*" -o -name "vapor-$1.*" \))" || fail "there is no shortcut $1"
 }
 
 cd "$(mktemp -d)"
