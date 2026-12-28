@@ -1,1 +1,1 @@
-https://github.com/vaporsoft-dev/vapor-catalog/tree/491aceca4a952b439b23bb9445b4051099dbf52e/tests/contract
+https://github.com/vaporsoft-dev/vapor-catalog/tree/c7443b481dec333926672e72deca6c270e0d8469/tests/contract
