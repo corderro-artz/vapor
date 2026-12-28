@@ -6,6 +6,10 @@ What was decided after [the design](design.md) was settled, newest first. The re
 
 - **The launcher makes its own job object.** .NET's `KillOnParentExit` also closed the windows a command had opened, as soon as that command ended. The launcher's own job holds only the program itself.
 - **The text file beside a launcher is `nfty.target`.** It holds the full path of the program and nothing else.
+- **A part of a download has its mark beside it.** `<sha256>.part` holds the bytes and `<sha256>.tag` the server's ETag. Without a strong ETag the download starts again from the beginning.
+- **vapor waits at most a minute when a server asks it to.** With a longer `Retry-After` it stops with code 6.
+- **Everything in an archive is checked,** also what is outside the product's `folder`. Only what is inside is written.
+- **Each unpacked file is flushed to the disk,** so that a power cut after the record is written can't leave holes in the program.
 
 ## December 28, 2026: step 1
 
