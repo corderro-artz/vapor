@@ -28,8 +28,8 @@ internal sealed class Part(string folder, Sha256 hash)
             return new(Path, FileMode.Append, FileAccess.Write, FileShare.None);
 
         // The old bytes go before the new mark comes, so that the two never belong to different files.
-        Delete();
         Directory.CreateDirectory(folder);
+        Delete();
         if (response.Headers.ETag is { IsWeak: false } tag) File.WriteAllText(TagPath, tag.ToString());
         return new(Path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
     }
@@ -42,6 +42,7 @@ internal sealed class Part(string folder, Sha256 hash)
 
     internal void Delete()
     {
+        if (!Directory.Exists(folder)) return;
         File.Delete(Path);
         File.Delete(TagPath);
     }

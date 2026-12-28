@@ -5,6 +5,14 @@ namespace Vapor.Machine.Tests;
 public sealed class DownloadTests : DownloadCase
 {
     [Fact]
+    public async Task MakesTheCacheFolderTheFirstTime()
+    {
+        Folder.Delete();
+        Server.Whole();
+        await IsTheFile(Fetch());
+    }
+
+    [Fact]
     public async Task GivesTheFileOnceItIsChecked()
     {
         Server.Whole();
