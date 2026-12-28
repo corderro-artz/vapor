@@ -4,6 +4,23 @@ What was decided after [the design](design.md) was settled, newest first. The re
 
 ## December 28, 2026: step 2
 
+- **Tests of real software run on GitHub's machines.** One script installs the real products with the same steps on Windows and Linux, in CI and every night. No Docker, no sandbox and no tests on the owner's PC, unless they ask. What GitHub's machines can't check is listed as untested in the handoff, and no step waits for it.
+- **The test server has port 443 of 127.0.0.1,** because the rule for a catalog's address allows no port. Its certificate is made for the run. These tests are skipped where nobody trusts it.
+- **`install nfty@<other version>` stops** when another version is installed, until step 3 can change versions.
+- **Every run that installs cleans up first.** It deletes half-made folders and makes missing commands and shortcuts again. A product with a damaged record is left alone until it is installed again.
+- **`install` doesn't change PATH.** That is for `setup`. Until then vapor prints the full path of the command.
+- **A file in the commands folder that vapor didn't make is never replaced,** also not with `--allow-clash`. A shortcut of the same name stays too, and vapor says that it left out its own.
+- **With `--allow-clash` the newer product gets a command that two have.** The older one's record drops it.
+- **Themes, web apps and libraries end with 2** in `install`. For a library vapor prints the `vapor add` line.
+- **An install needs four times the size of the download** in free space.
+- **With `VAPOR_HOME` commands and shortcuts go inside it too.** So a test never touches the person's own.
+- **The same version with another hash is refused** with code 4, also when it is installed already.
+- **`list` works without a catalog.** It ends with 0 and says that it couldn't look for news.
+- **A shortcut's application id is `vapor.<source>.<product>.<hash of its name>`.** It never changes once released, because Windows ties pins to it.
+- **What vapor is working on has a name that starts with `.new-` or `.old-`.** The next run may delete those and nothing else.
+- **A record whose version folder is gone counts as damaged.**
+- **A Linux shortcut has a line `X-Vapor-Program`.** That is how vapor knows its own.
+- **The plan is made again under the lock,** in case another vapor changed something while the person was reading a question.
 - **The launcher makes its own job object.** .NET's `KillOnParentExit` also closed the windows a command had opened, as soon as that command ended. The launcher's own job holds only the program itself.
 - **The text file beside a launcher is `nfty.target`.** It holds the full path of the program and nothing else.
 - **A part of a download has its mark beside it.** `<sha256>.part` holds the bytes and `<sha256>.tag` the server's ETag. Without a strong ETag the download starts again from the beginning.

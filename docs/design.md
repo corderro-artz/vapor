@@ -71,7 +71,7 @@ Each step is one pull request, or a few, that you can try before the next begins
 | 7. Web apps | The browser flow for Kata | Install Kata |
 | 8. Other catalogs | `source add`, `remove` and `list`, name clashes | Add somebody else's list |
 
-Steps 5 to 8 don't depend on each other and can change places. Steps 2, 3, 4 and 7 each need a try on a real Windows PC before they merge.
+Steps 5 to 8 don't depend on each other and can change places. Real products are tried by a script on GitHub's machines. What those can't check is listed as untested in the handoff, and no step waits for it.
 
 ### Clarifications to the catalog standard
 
@@ -746,7 +746,7 @@ Nix has worked like this for years: new versions go beside old ones, and [one sw
 
 *Alternatives:* winget [replaces a portable program in place](https://github.com/microsoft/winget-cli/blob/master/doc/specs/) and stops when it is in use. Scoop points a folder called `current` at the version in use, which [keeps paths the same between versions](https://github.com/lukesampson/scoop/wiki/The-%27Current%27-Version-Alias). But a .NET program loads its files as it needs them, so an open nfty could then load half of a newer version. vapor starts the exact version folder instead.
 
-**What that choice costs.** A program's path changes with each version, and Windows ties some things to the path. [Velopack lists them](https://docs.velopack.io/migrating/squirrel): firewall rules, graphics settings and pins. For pins, vapor gives each shortcut a [fixed application id](https://learn.microsoft.com/windows/win32/shell/appids), so Windows knows the new version as the same app, and points a pinned copy of its own shortcut at the new version. This has to be tried on a real PC in step 3. If it isn't good enough, a fixed folder for shortcuts is the fallback, and only the `Windows` folder changes.
+**What that choice costs.** A program's path changes with each version, and Windows ties some things to the path. [Velopack lists them](https://docs.velopack.io/migrating/squirrel): firewall rules, graphics settings and pins. For pins, vapor gives each shortcut a [fixed application id](https://learn.microsoft.com/windows/win32/shell/appids), so Windows knows the new version as the same app, and points a pinned copy of its own shortcut at the new version. Whether pins follow can only be seen on a real PC, so it stays untested until the owner tries it. If it isn't good enough, a fixed folder for shortcuts is the fallback, and only the `Windows` folder changes.
 
 #### Records
 
@@ -863,9 +863,9 @@ It is one class of about 60 lines. Microsoft's logging library is built for serv
 | **Stopping at the worst moment** (the same project) | Recovery | The install is stopped after every step in turn. The next run must always end in the old or the new version |
 | **Screens** (`Vapor.Cli.Tests`, from step 1) | What people see | Text pictures of each screen on a pretend terminal, compared by [Verify](https://www.nuget.org/packages/Verify.XunitV3), with and without colour |
 | **The real program** (`Vapor.EndToEnd`) | The AOT file, as people get it | Install, upgrade, rollback and removal on Windows, Linux and macOS, from a local https server that `VAPOR_CATALOG` points at. Its certificate is made for the run, and CI trusts it on that machine first. On your own computer these tests are skipped unless you do the same |
-| **The real world** (every night) | That today's products install | nfty and crispr from their releases, and the themes in a real VS Code on all three systems. It warns, and doesn't block a merge |
+| **The real world** (in CI and every night) | That today's products install | One script with the same steps on Windows and Linux: nfty and crispr from their releases, and from step 5 the themes in a fresh VS Code and Zed. No Docker, and nothing on your own PC unless you ask |
 
-Three things stay manual, on a checklist: the browser flow for Kata, pins in the Windows taskbar, and whether Zed shows a new theme while it is open.
+Some things GitHub's machines can't check, such as pins in the Windows taskbar, an antivirus on a real PC, and Kata in Safari on a Mac. They are listed as untested in the handoff, and no step waits for them.
 
 ### Keeping the code maintainable
 
@@ -1267,13 +1267,13 @@ The real files of nfty, crispr and the themes pass the archive rules: no links, 
 ### Not verified
 
 - **On macOS nothing ran yet.** GitHub had no Mac free for the first tries.
-- **On Windows only the empty shell ran,** on GitHub's machines. Still to try are the launcher and Ctrl+C, junctions, the PATH message, shortcuts with an application id, and pins.
+- **On Windows** the launcher with Ctrl+C, junctions and shortcuts are covered by tests since step 2. Still to try are the PATH message and pins.
 - **Only the empty shell was built with .NET 11,** on Windows and Linux. The two C# 15 features this design leans on, `closed` types and unions, compile and work there in small tests. The other examples were not compiled. The trials in this document were made with .NET 10.
 - **VS Code itself was not run.** Its extension commands were, on Linux, in the server build that code-server packages. The desktop `code` on each system, `code.cmd` on Windows, WSL and whether a theme shows at once are still to try. The npm line was run with another small package, and the `dotnet` line too.
 - **Zed was not run.** Its folders and its watching of them come from its documentation and source, partly from an older copy. The Zed documentation itself only promises a new theme after the next start.
 - **The later programs** for themes were only read about, apart from the shape of Windows Terminal's file.
 - **Kata in a real browser** is still to try, as the catalog's own notes say.
-- **Antivirus.** Small unsigned launchers copied under many names can look suspicious. Try it early, in step 2.
+- **Antivirus.** Small unsigned launchers copied under many names can look suspicious. GitHub's machines can't show what an antivirus on a real PC does, so this is untested.
 - **SmartScreen** after the PowerShell install line: whether it warns was not seen.
 - **The name.** Homebrew's `vapor` is the [Swift web framework's tool](https://formulae.brew.sh/formula/vapor), installed about 2,200 times in the last year. Laravel has [a Vapor command line](https://packagist.org/packages/laravel/vapor-cli) too, which was not looked into further.
 
