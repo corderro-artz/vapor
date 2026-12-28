@@ -25,15 +25,30 @@ internal static class VaporProgram
     public static Task<Run> RunAsync(params string[] arguments) =>
         RunAtAsync(Repository.PathOf("tests/contract/good"), arguments);
 
-    public static async Task<Run> RunAtAsync(string catalog, params string[] arguments)
+    public static Task<Run> RunAtAsync(string catalog, params string[] arguments) =>
+        RunAsync(Start(catalog, Path.Combine(Path.GetTempPath(), "vapor-has-nothing-here"), arguments));
+
+    /// <summary>One run with a home of its own, so that nothing of the person's is touched.</summary>
+    public static ProcessStartInfo Start(string catalog, string home, params string[] arguments)
     {
-        var path = Exe;
-        var stop = TestContext.Current.CancellationToken;
-        var start = new ProcessStartInfo(path, arguments) { RedirectStandardOutput = true, RedirectStandardError = true };
+        var start = new ProcessStartInfo(Exe, arguments)
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+        };
         start.Environment["VAPOR_CATALOG"] = catalog;
-        start.Environment["VAPOR_HOME"] = Path.GetTempPath();
+        start.Environment["VAPOR_HOME"] = home;
         start.Environment["NO_COLOR"] = "1";
-        using var process = Process.Start(start) ?? throw new InvalidOperationException($"{path} did not start.");
+        return start;
+    }
+
+    public static async Task<Run> RunAsync(ProcessStartInfo start)
+    {
+        var stop = TestContext.Current.CancellationToken;
+        using var process = Process.Start(start) ?? throw new InvalidOperationException($"{start.FileName} did not start.");
+        process.StandardInput.Close();
         var output = process.StandardOutput.ReadToEndAsync(stop);
         var errors = process.StandardError.ReadToEndAsync(stop);
         await process.WaitForExitAsync(stop);
