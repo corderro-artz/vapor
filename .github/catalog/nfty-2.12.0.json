@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/app.v1.json",
+  "format": 1,
+  "version": "2.12.0",
+  "downloads": {
+    "win-x64": {
+      "url": "https://github.com/corderro-artz/nfty/releases/download/v2.12.0/nfty-2.12.0-win-x64-portable.zip",
+      "sha256": "b9a306bb4ec9fbf102c1f0d937094c24e00e6e1b31500b6cabb725004fc581e3",
+      "size": 89424172,
+      "folder": "nfty-2.12.0-win-x64-portable"
+    },
+    "linux-x64": {
+      "url": "https://github.com/corderro-artz/nfty/releases/download/v2.12.0/nfty-2.12.0-linux-x64-portable.tar.gz",
+      "sha256": "60758b7aab6222d1039ee0e7013531a7281d392fe087664a51a2982f7444407c",
+      "size": 83707315,
+      "folder": "nfty-2.12.0-linux-x64-portable"
+    }
+  },
+  "commands": {
+    "nfty": "cli/Nfty.Cli"
+  },
+  "shortcuts": {
+    "nfty": "Nfty.Desktop"
+  },
+  "keep": [
+    ".nfty"
+  ]
+}

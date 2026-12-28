@@ -21,7 +21,7 @@ public abstract class DownloadCase : IDisposable
     protected DownloadCase()
     {
         _http = new HttpClient(Server);
-        Downloader = new(_http, Folder.FullName, Clock) { Silence = TimeSpan.FromMilliseconds(200) };
+        Downloader = new(_http, Folder.FullName, Clock);
     }
 
     public void Dispose()
@@ -42,6 +42,12 @@ public abstract class DownloadCase : IDisposable
 
     protected static async Task IsTheFile(Task<string> fetched) =>
         Assert.Equal(Content, await File.ReadAllBytesAsync(await fetched, TestContext.Current.CancellationToken));
+
+    /// <summary>
+    /// For a server that says nothing more. The limit is short enough for a test to wait for, and long enough that a
+    /// busy computer doesn't run into it while the server is still talking.
+    /// </summary>
+    protected Downloader Impatient() => new(_http, Folder.FullName, Clock) { Silence = TimeSpan.FromSeconds(2) };
 
     /// <summary>Another run of vapor, on the same folder.</summary>
     protected Downloader Later() => new(_http, Folder.FullName, Clock);

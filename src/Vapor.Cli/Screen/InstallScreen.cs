@@ -24,7 +24,7 @@ internal sealed class InstallScreen(IAnsiConsole output, IAnsiConsole errors, Se
     {
         if (snapshot is not null) Diagnostics.Write(snapshot);
         if (error is not null) Session.Say(error.Message);
-        if (session.Json) JsonScreen.Write(outcomes, session.Location, snapshot, error);
+        if (session.Json) JsonScreen.Write("install", outcomes, session.Location, snapshot, error);
         else foreach (var outcome in outcomes) Write(outcome);
     }
 
@@ -32,7 +32,7 @@ internal sealed class InstallScreen(IAnsiConsole output, IAnsiConsole errors, Se
     {
         if (outcome.Problem is { } problem) new FailureScreen(errors).Write(outcome, problem);
         else if (outcome.There is { } there) Write(outcome.Request!, there);
-        else if (outcome.Plan is { } plan) Write(plan, outcome.IsDone);
+        else if (outcome.Plan is { } plan) Write(plan, outcome);
     }
 
     private void Write(InstallRequest request, AlreadyInstalled there)
@@ -40,23 +40,35 @@ internal sealed class InstallScreen(IAnsiConsole output, IAnsiConsole errors, Se
         var lines = new Lines(output);
         lines.Headline($"{request.Product.Id} {there.Installed.Current.Version} is already installed");
         if (there.Pulled is { } reason) lines.Line($"  This version was pulled: {reason}");
-        if (there.Newer is { } newer) lines.Line($"  {newer} is out. This vapor can't upgrade yet.");
+        if (there.Newer is { } newer) lines.Line($"  {newer} is out. vapor upgrade {request.Product.Id} moves to it.");
     }
 
-    private void Write(InstallPlan plan, bool isDone)
+    private void Write(Change plan, Outcome outcome)
     {
         var lines = new Lines(output);
         var (record, name) = (plan.Record, $"{plan.Record.Id} {plan.Record.Current.Version}");
-        lines.Headline(isDone ? $"{name} is installed" : $"{name} would be installed");
-        if (isDone) lines.Line("  " + Hints.HowToStart(record, session.Computer));
-        else
-        {
-            lines.Line(FormattableString.Invariant($"  {plan.Download.Size / 1_000_000} MB from {plan.Download.Url}"));
-            foreach (var command in record.Commands.Keys) lines.Line($"  Command {command}");
-            foreach (var shortcut in record.Shortcuts.Keys) lines.Line($"  Shortcut {shortcut}");
-            foreach (var folder in record.Keep) lines.Line($"  Keeps {folder}");
-            foreach (var clash in plan.Clashes) lines.Line($"  {Question.Describe(clash)} vapor would ask first.");
-        }
-        foreach (var shortcut in plan.SkippedShortcuts) lines.Line($"  There is a shortcut {shortcut} already, so vapor {(isDone ? "left" : "would leave")} it as it is.");
+        lines.Headline(outcome.IsDone ? $"{name} is installed" : $"{name} would be installed");
+        if (outcome.IsDone) Done(lines, record, outcome);
+        else Planned(lines, plan);
+        foreach (var shortcut in plan.SkippedShortcuts) lines.Line($"  There is a shortcut {shortcut} already, so vapor {(outcome.IsDone ? "left" : "would leave")} it as it is.");
+    }
+
+    private void Done(Lines lines, InstalledProduct record, Outcome outcome)
+    {
+        lines.Line("  " + Hints.HowToStart(record, session.Computer));
+        if (outcome.Previous is { } previous) lines.Line($"  It was {previous}. vapor rollback {record.Id} goes back.");
+        if (outcome.IsOpen) lines.Line($"  Restart {record.Id} to use {record.Current.Version}.");
+    }
+
+    private static void Planned(Lines lines, Change plan)
+    {
+        var record = plan.Record;
+        lines.Line(plan is InstallPlan install
+            ? FormattableString.Invariant($"  {install.Download.Size / 1_000_000} MB from {install.Download.Url}")
+            : "  It is on this computer already.");
+        foreach (var command in record.Commands.Keys) lines.Line($"  Command {command}");
+        foreach (var shortcut in record.Shortcuts.Keys) lines.Line($"  Shortcut {shortcut}");
+        foreach (var folder in record.Keep) lines.Line($"  Keeps {folder}");
+        foreach (var clash in plan.Clashes) lines.Line($"  {Question.Describe(clash)} vapor would ask first.");
     }
 }

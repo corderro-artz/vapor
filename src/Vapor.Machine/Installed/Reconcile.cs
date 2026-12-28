@@ -1,6 +1,5 @@
 using Vapor.Core;
 using Vapor.Core.Plans;
-using Vapor.Machine.Downloads;
 using Vapor.Machine.Systems;
 
 namespace Vapor.Machine.Installed;
@@ -11,6 +10,8 @@ namespace Vapor.Machine.Installed;
 /// </summary>
 internal sealed class Reconcile(Folders folders, Records records, ISystem system, Log log)
 {
+    private readonly Links _links = new(folders, system, log);
+
     /// <param name="reached">For the tests, which stop in the middle of a removal.</param>
     internal void Run(Action<string>? reached = null)
     {
@@ -44,7 +45,11 @@ internal sealed class Reconcile(Folders folders, Records records, ISystem system
     }
 
     private static bool IsNamed(string version, InstalledProduct? product) => product is not null
-        && (version == product.Current.Version.ToString() || version == product.Previous?.Version.ToString());
+        && (version == product.Current.Version.ToString() || version == product.Previous?.Version.Version.ToString());
+
+    /// <summary>After a change of version, only that one and the one before stay.</summary>
+    internal void Clear(InstalledProduct product) =>
+        Clear(folders.Product(product.Source, product.Id), new(product.Source, product.Id, product));
 
     private void Remove(string version)
     {
@@ -64,51 +69,6 @@ internal sealed class Reconcile(Folders folders, Records records, ISystem system
         }
     }
 
-    /// <summary>Makes what the record names and isn't there, and deletes the download.</summary>
-    internal IReadOnlyList<Problem> Finish(InstalledProduct product)
-    {
-        var problems = new List<Problem>();
-        foreach (var (name, path) in product.Commands) Try(() => Command(name, folders.Program(product, path)), problems);
-        foreach (var (name, path) in product.Shortcuts)
-            Try(() => Shortcut(product, new(name, folders.Program(product, path), product.ShortcutId(name))), problems);
-        Try(() =>
-        {
-            new Part(folders.Cache, product.Current.Hash).Delete();
-            return null;
-        }, []);
-        return problems;
-    }
-
-    private static void Try(Func<Problem?> work, List<Problem> problems)
-    {
-        try
-        {
-            if (work() is { } problem) problems.Add(problem);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            problems.Add(Problem.Disk with { Detail = error.Message });
-        }
-    }
-
-    private Problem? Command(string name, string program)
-    {
-        var there = system.Command(name);
-        if (Folders.AreSame(there.Program, program)) return null;
-        if (there.Exists && folders.Owner(there.Program) is null) return Problem.CommandInTheWay with { Detail = system.CommandPath(name) };
-        if (!system.CanMakeCommands) return Problem.NoLauncher;
-        log.Add($"Making the command {name} for {program}");
-        system.MakeCommand(name, program);
-        return null;
-    }
-
-    private Problem? Shortcut(InstalledProduct product, Shortcut shortcut)
-    {
-        var there = system.Shortcut(shortcut.Name);
-        // One that somebody else put there since stays as it is.
-        if (Folders.AreSame(there.Program, shortcut.Program) || (there.Exists && folders.Owner(there.Program) != product.FullName)) return null;
-        log.Add($"Making the shortcut {shortcut.Name} for {shortcut.Program}");
-        system.MakeShortcut(shortcut);
-        return null;
-    }
+    /// <summary>Makes what a record names. See <see cref="Links.Finish"/>.</summary>
+    internal IReadOnlyList<Problem> Finish(InstalledProduct product, Action<string>? reached = null) => _links.Finish(product, reached);
 }

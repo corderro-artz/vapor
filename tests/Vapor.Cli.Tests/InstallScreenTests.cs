@@ -35,7 +35,7 @@ public sealed class InstallScreenTests
     {
         var request = new InstallRequest("vaporsoft", Sample.Read().Products.Single(product => product.Id.ToString() == "tool"), null, false, "win-x64");
         var plan = Sample.PlanFor(request) with { Clashes = [new("tool", null, new("C:/tool.exe", true))] };
-        Assert.Equal(ExitCode.NoAnswer, Question.Settle(new("tool") { Request = request, Plan = plan }, canAsk: false).Problem?.Exit);
+        Assert.Equal(ExitCode.NoAnswer, Question.Settle(new("tool") { Request = request, Plan = plan }, canAsk: false, allowClash: false, yes: false).Problem?.Exit);
     }
 
     [Theory]

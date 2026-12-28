@@ -15,16 +15,11 @@ public sealed class AppInstaller
     private readonly Downloader _downloader;
     private readonly AppPlanner _planner;
     private readonly Workshop _workshop;
-    private readonly Reconcile _reconcile;
-    private readonly Func<CancellationToken, Task<IDisposable>> _lock;
+    private readonly Changes _changes;
     private readonly Log _log;
 
-    internal AppInstaller(Records records, Downloader downloader, AppPlanner planner, Workshop workshop, Reconcile reconcile,
-        Func<CancellationToken, Task<IDisposable>> takeLock, Log log)
-    {
-        (_records, _downloader, _planner, _workshop) = (records, downloader, planner, workshop);
-        (_reconcile, _lock, _log) = (reconcile, takeLock, log);
-    }
+    internal AppInstaller(Records records, Downloader downloader, AppPlanner planner, Workshop workshop, Changes changes, Log log) =>
+        (_records, _downloader, _planner, _workshop, _changes, _log) = (records, downloader, planner, workshop, changes, log);
 
     /// <summary>For the tests, which stop here as a power cut would.</summary>
     internal Action<string> Reached { get; init; } = _ => { };
@@ -34,9 +29,8 @@ public sealed class AppInstaller
     {
         try
         {
-            using var held = await _lock(stop).ConfigureAwait(false);
-            _reconcile.Run();
-            if (_records.Find(product.Source, product.Id)?.Product is { } current) Finish(current);
+            using var held = await _changes.LockAsync(stop).ConfigureAwait(false);
+            if (_records.Find(product.Source, product.Id)?.Product is { } current) _changes.Finish(current, Reached);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -44,26 +38,24 @@ public sealed class AppInstaller
         }
     }
 
-    public async Task InstallAsync(InstallRequest request, InstallPlan plan, Consent consent, IProgress<StageProgress> progress,
-        CancellationToken stop)
-    {
-        _log.Keep();
-        try
+    public Task InstallAsync(InstallRequest request, InstallPlan plan, Consent consent, IProgress<StageProgress> progress,
+        CancellationToken stop) => _changes.RunAsync(plan, () => _planner.Look(request), consent, Reached, async () =>
         {
-            using var held = await _lock(stop).ConfigureAwait(false);
-            _reconcile.Run();
-            _planner.LookAgain(request, plan, consent);
-            Reached("lock");
             await PrepareAsync(plan, consent, progress, stop).ConfigureAwait(false);
-            Reached("record");
             progress.Report(new(Stage.Finish));
-            Finish(plan.Record);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        }, stop);
+
+    /// <summary>Goes to the version before, which is on the disk.</summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="again">Makes the plan once more, under the lock.</param>
+    /// <param name="consent">What the person allowed.</param>
+    /// <param name="stop">Stops the wait for the lock.</param>
+    public Task SwitchAsync(SwitchPlan plan, Func<Answer<Outlook>> again, Consent consent, CancellationToken stop) =>
+        _changes.RunAsync(plan, again, consent, Reached, () =>
         {
-            throw new ProblemException(Problem.Disk with { Detail = error.Message }, error);
-        }
-    }
+            _changes.WriteRecord(plan);
+            return Task.CompletedTask;
+        }, stop);
 
     private async Task PrepareAsync(InstallPlan plan, Consent consent, IProgress<StageProgress> progress, CancellationToken stop)
     {
@@ -74,20 +66,6 @@ public sealed class AppInstaller
         Reached("download");
         _workshop.Build(plan, archive, progress, Reached, stop);
         // From here on a stop changes nothing any more: the few moments that are left finish the install.
-        foreach (var clash in plan.Clashes.Where(clash => clash.Product is not null))
-        {
-            _log.Add($"Taking the command {clash.Command} from {clash.Product}");
-            _records.Drop(clash.Command, plan.Record.FullName);
-        }
-        _records.Write(plan.Record);
-        _log.Add($"Wrote the record of {plan.Record.FullName} {plan.Record.Current.Version}");
-    }
-
-    private void Finish(InstalledProduct product)
-    {
-        var problems = _reconcile.Finish(product);
-        if (problems.Count == 0) return;
-        var reasons = problems.Select(problem => $"{problem.Message} {problem.Detail}".TrimEnd());
-        throw new ProblemException(Problem.Unfinished with { Detail = string.Join('\n', reasons) });
+        _changes.WriteRecord(plan);
     }
 }

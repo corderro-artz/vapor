@@ -42,7 +42,8 @@ public sealed record Problem(string Code, ExitCode Exit, string Message, string?
     public static Problem Disk { get; } = new("disk", ExitCode.Failed, "A file can't be written or read.");
     public static Problem IsLibrary { get; } = new("is-library", ExitCode.WrongUse, "A library is added to a project and not installed.");
     public static Problem KindNotYet { get; } = new("kind-not-supported", ExitCode.WrongUse, "This vapor can't install this kind of product yet.");
-    public static Problem VersionChangeNotYet { get; } = new("version-change-not-supported", ExitCode.Failed, "Another version is installed, and this vapor can't change versions yet.");
+    public static Problem NotInstalled { get; } = new("not-installed", ExitCode.NotFound, "It isn't installed.");
+    public static Problem NoPrevious { get; } = new("no-previous", ExitCode.NotFound, "There is no version to go back to.");
     public static Problem NoDownload { get; } = new("no-download", ExitCode.NotFound, "There is no version for this computer.");
     public static Problem Pulled { get; } = new("pulled", ExitCode.Refused, "This version was pulled.");
     public static Problem HashChanged { get; } = new("hash-changed", ExitCode.Refused, "The catalog now names another file for the version you have. A published version never changes, so be careful.");
@@ -56,7 +57,7 @@ public sealed record Problem(string Code, ExitCode Exit, string Message, string?
     public static Problem Changed { get; } = new("changed", ExitCode.Busy, "Another vapor changed something in the meantime. Try again.");
     public static Problem DamagedRecord { get; } = new("damaged-record", ExitCode.Failed, "The note of what is installed is damaged.");
     public static Problem Unfinished { get; } = new("unfinished", ExitCode.Failed, "It is installed, but a command or shortcut could not be made. Run the same line again.");
-    public static Problem NotConfirmed { get; } = new("not-confirmed", ExitCode.NoAnswer, "Deleting what a product keeps needs a yes. --yes gives it.");
+    public static Problem NotConfirmed { get; } = new("not-confirmed", ExitCode.NoAnswer, "It needs a yes, and got none. --yes gives it.");
     public static Problem PurgeFailed { get; } = new("purge-failed", ExitCode.Failed, "It is removed, but what it kept could not all be deleted. Run the same line again.");
     public static Problem Bug { get; } = new("bug", ExitCode.Failed, "Something went wrong inside vapor.");
 }

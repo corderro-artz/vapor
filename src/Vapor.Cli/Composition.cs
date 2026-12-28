@@ -70,6 +70,8 @@ internal sealed class CommandLine
         Add("search", "Find text in product ids, names and summaries.", "text");
         Add("info", "Show details and the five newest versions.", "product");
         Root.Subcommands.Add(InstallCommand());
+        Root.Subcommands.Add(UpgradeCommand());
+        Root.Subcommands.Add(RollbackCommand());
         Root.Subcommands.Add(RemoveCommand());
         var list = new Command("list", "Show what is installed, and what has news.");
         list.SetAction((_, stop) => Listing.RunAsync(Session, stop));
@@ -102,9 +104,42 @@ internal sealed class CommandLine
         {
             if (Environment.IsPrivilegedProcess)
                 Session.Say("vapor runs with administrator rights. What it installs is only for the account that it runs as.");
+            var options = new InstallOptions(parsed.GetValue(names)!, parsed.GetValue(pre),
+                new(parsed.GetValue(allowClash), parsed.GetValue(yes)), parsed.GetValue(dryRun));
+            return new Install(Session, options, new(AnsiConsole.Console, Errors(), Session)).RunAsync(stop);
+        });
+        return command;
+    }
+
+    private Command UpgradeCommand()
+    {
+        var names = new Argument<string[]>("product") { Arity = ArgumentArity.ZeroOrMore, Description = "Such as nfty. Without one, everything." };
+        var pre = new Option<bool>("--pre") { Description = "Count prereleases when choosing the newest version." };
+        var allowClash = new Option<bool>("--allow-clash") { Description = "Upgrade even if another program has a new command." };
+        var yes = new Option<bool>("--yes", "-y") { Description = "Answer yes to every question but a command that is taken." };
+        var dryRun = new Option<bool>("--dry-run") { Description = "Show what would happen, and stop." };
+        var command = new Command("upgrade", "Move products to their newest version.") { names, pre, allowClash, yes, dryRun };
+        command.Aliases.Add("update");
+        command.SetAction((parsed, stop) =>
+        {
+            var options = new UpgradeOptions(parsed.GetValue(names)!, parsed.GetValue(pre),
+                new(parsed.GetValue(allowClash), parsed.GetValue(yes)), parsed.GetValue(dryRun));
             var errors = Errors();
-            var options = new InstallOptions(parsed.GetValue(names)!, parsed.GetValue(pre), parsed.GetValue(allowClash), parsed.GetValue(dryRun));
-            return new Install(Session, options, new(AnsiConsole.Console, errors, Session)).RunAsync(stop);
+            return new Upgrade(Session, options, new(AnsiConsole.Console, errors, Session), new(AnsiConsole.Console, errors)).RunAsync(stop);
+        });
+        return command;
+    }
+
+    private Command RollbackCommand()
+    {
+        var name = new Argument<string>("product") { Description = "Such as nfty." };
+        var yes = new Option<bool>("--yes", "-y") { Description = "Go back also to a version that was pulled." };
+        var command = new Command("rollback", "Go back to the version you had before.") { name, yes };
+        command.SetAction((parsed, stop) =>
+        {
+            var errors = Errors();
+            return new Rollback(Session, parsed.GetValue(name)!, parsed.GetValue(yes),
+                new(AnsiConsole.Console, errors, Session), new(AnsiConsole.Console, errors)).RunAsync(stop);
         });
         return command;
     }

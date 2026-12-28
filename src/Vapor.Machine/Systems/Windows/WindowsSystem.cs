@@ -70,6 +70,18 @@ internal sealed class WindowsSystem(Folders folders, string launcher) : ISystem
         File.Move(fresh, ShortcutPath(shortcut.Name), overwrite: true);
     }
 
+    public void MovePins(Shortcut shortcut, Predicate<string> isOld)
+    {
+        if (!Directory.Exists(folders.Pins)) return;
+        foreach (var pin in Directory.EnumerateFiles(folders.Pins, "*.lnk", SearchOption.AllDirectories))
+        {
+            if (ShellLink.Read(pin) is not { } program || !isOld(program)) continue;
+            var fresh = Leftovers.Fresh(folders.Root) + ".lnk";
+            ShellLink.Write(fresh, shortcut);
+            File.Move(fresh, pin, overwrite: true);
+        }
+    }
+
     public void LinkFolder(string link, string target) => Junction.Make(link, target);
 
     private string TargetOf(string name) => Path.Combine(folders.Commands, name + ".target");

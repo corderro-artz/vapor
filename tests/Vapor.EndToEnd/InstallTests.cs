@@ -74,7 +74,7 @@ public sealed class InstallTests : IDisposable
         Assert.Equal(["failed", "failed", "installed"], Home.Results(run).Select(result => result.GetProperty("action").GetString()));
         Assert.False(JsonElement.Parse(run.Output).GetProperty("ok").GetBoolean());
         // The code is that of the first failure.
-        Assert.Equal(1, (await _home.OfflineAsync("install", "tool@2.0.0", "absent")).Exit);
+        Assert.Equal(4, (await _home.OfflineAsync("install", "bad", "absent")).Exit);
     }
 
     [Fact]

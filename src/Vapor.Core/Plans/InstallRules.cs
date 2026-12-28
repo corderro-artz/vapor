@@ -16,6 +16,12 @@ public static class InstallRules
         if (product.Kind == Kind.Library) return Problem.IsLibrary with { Detail = $"vapor add {product.Id}" };
         if (product.Kind != Kind.App) return Problem.KindNotYet;
         if (installed is not null) return Compare(request, installed);
+        return Fresh(request);
+    }
+
+    private static Answer<Choice> Fresh(InstallRequest request)
+    {
+        var product = request.Product;
 
         if (request.Exact is { } exact)
         {
@@ -33,11 +39,34 @@ public static class InstallRules
     private static Answer<Choice> Compare(InstallRequest request, InstalledProduct installed)
     {
         var current = installed.Current;
-        if (request.Exact is { } exact && exact != current.Version)
-            return Problem.VersionChangeNotYet with { Detail = $"{current.Version} stays." };
+        if (request.Exact is { } exact && exact != current.Version) return Take(request, installed, exact);
         if (HashChanged(request.Product, current)) return Problem.HashChanged;
+        if (request.Goal != Goal.Install) return Upgrade(request, installed);
         return new AlreadyInstalled(installed, Newer(request.Product, installed, request.Platform, request.Prereleases),
             request.Product.Pulled.GetValueOrDefault(current.Version));
+    }
+
+    private static Answer<Choice> Upgrade(InstallRequest request, InstalledProduct installed)
+    {
+        var current = installed.Current.Version;
+        var pulled = request.Product.Pulled.GetValueOrDefault(current);
+        // From a pulled version the best good one is taken, also when that is an older one.
+        var best = VersionChoice.Choose(Available(request), request.Product.Pulled, current, request.Prereleases);
+        if (best is not { } version || version == current) return new AlreadyInstalled(installed, null, pulled);
+        if (pulled is null && request.Goal == Goal.UpgradeAll && IsSkipped(installed, version))
+            return new AlreadyInstalled(installed, null, null) { Skipped = version };
+        return Take(request, installed, version);
+    }
+
+    /// <summary>A rollback left it, or something older than what it left.</summary>
+    public static bool IsSkipped(InstalledProduct installed, SemVersion version) => installed.Skip is { } skip && !(version > skip);
+
+    /// <summary>Another version than the one in use.</summary>
+    private static Answer<Choice> Take(InstallRequest request, InstalledProduct installed, SemVersion version)
+    {
+        if (installed.Previous?.Version is { } previous && previous.Version == version && !request.Product.Pulled.ContainsKey(version))
+            return HashChanged(request.Product, previous) ? Problem.HashChanged : new OnDisk();
+        return Fresh(request with { Exact = version });
     }
 
     public static bool HashChanged(Product product, InstalledVersion current) =>
@@ -52,27 +81,22 @@ public static class InstallRules
         return best > installed.Current.Version ? best : null;
     }
 
-    public static Answer<InstallPlan> Plan(InstallRequest request, NewApp app, InstallFacts facts)
+    /// <param name="request">What was asked for.</param>
+    /// <param name="app">The version that was chosen.</param>
+    /// <param name="facts">What is on the computer.</param>
+    /// <param name="installed">The version that is in use, which stays on the disk as the one before.</param>
+    public static Answer<InstallPlan> Plan(InstallRequest request, NewApp app, InstallFacts facts, InstalledProduct? installed = null)
     {
         var product = request.Product;
-        if (product.Id.ToString() != "vapor" && facts.Commands.Any(command => command.Name is "vapor" or "vaporsoft"))
-            return Problem.ReservedCommand;
-        if (facts.Commands.FirstOrDefault(command => command.InTheWay) is { } blocked)
-            return Problem.CommandInTheWay with { Detail = blocked.Name };
-        if (!facts.CanMakeCommands && facts.Commands.Count != 0) return Problem.NoLauncher;
+        if (PlanFacts.Refuse(product.Id, facts) is { } problem) return problem;
         if (facts.FreeBytes < app.Download.Size * SpaceForEachByte)
             return Problem.NoSpace with { Detail = $"needed  {Megabytes(app.Download.Size * SpaceForEachByte)}\nfree    {Megabytes(facts.FreeBytes.Value)}" };
 
         var release = app.Release;
-        var wanted = facts.CanMakeShortcuts ? release.Shortcuts : new Dictionary<string, SafePath>();
-        var shortcuts = wanted.Where(item => !facts.TakenShortcuts.Contains(item.Key))
-            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
+        var (shortcuts, skipped) = PlanFacts.Shortcuts(release.Shortcuts, facts);
         var record = new InstalledProduct(request.Source, product.Id, Kind.App, new(release.Version, app.Download.Hash, app.Build),
-            null, null, release.Commands, shortcuts, release.Keep);
-        return new InstallPlan(record, release, app.Download, app.Build != request.Platform,
-            [.. facts.Commands.Where(command => command.Product is not null || command.Other is not null)
-                .Select(command => new Clash(command.Name, command.Product, command.Other))],
-            [.. wanted.Keys.Where(name => !shortcuts.ContainsKey(name))]);
+            installed?.AsPrevious(), null, release.Commands, shortcuts, release.Keep);
+        return new InstallPlan(record, release, app.Download, app.Build != request.Platform, PlanFacts.Clashes(facts, installed), skipped);
     }
 
     private static string Megabytes(long bytes) => FormattableString.Invariant($"{bytes / 1_000_000} MB");

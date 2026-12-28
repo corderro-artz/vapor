@@ -34,6 +34,7 @@ internal sealed class ListScreen(IAnsiConsole console)
     {
         null => "",
         "newer" => $"{row.Newest} is out",
+        "rolled-back" => $"rolled back from {row.Newest}",
         "pulled" => $"pulled: {row.Pulled}",
         "product-gone" => "no longer in the catalog",
         "catalog-gone" => "its catalog is gone",

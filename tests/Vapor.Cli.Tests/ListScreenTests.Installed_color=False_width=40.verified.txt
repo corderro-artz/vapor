@@ -9,3 +9,5 @@
     damaged: vapor install broken
   other/gone 1.0.0 app
     its catalog is gone
+  akira 1.0.0 app
+    rolled back from 1.1.0

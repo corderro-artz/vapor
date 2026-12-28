@@ -20,6 +20,15 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 ## What is done
 
+**Step 3, change and undo.** `vapor upgrade` puts a new version beside the
+one in use, `vapor rollback` goes back without a download, `vapor install
+nfty@<version>` changes to a named one, and `vapor remove` takes an app off.
+nfty's settings stay through all of it. The tests stop every change after
+every step. CI upgrades nfty from 2.12.0 to the catalog's newest, rolls it
+back and removes it on Windows and Linux. The catalog names only the newest,
+so the script gives a copy of it the file in
+[.github/catalog](../.github/catalog). Apps only.
+
 **Step 2, install an app.** `vapor install` downloads, checks and unpacks an
 app, keeps a record of it and makes its commands and shortcuts. `vapor list`
 shows what is there. Hostile archives are refused by the native file in the
@@ -188,7 +197,7 @@ Small choices for step 1, already made:
 - **Error codes** such as `hash-mismatch` stay for good once released. Keep them in one list in `Core/Problem.cs` and show the new ones in the pull request.
 - **Polly.Core** can wait for step 2. A catalog is asked for once, and the saved copy is there if that fails.
 
-The next step is 3, once the owner asks for it.
+The next step is 4, once the owner asks for it.
 
 `dotnet test` never needs the real catalog: the tests bring their own. Only the last step of CI, which installs the real products, uses it. The nightly test reads every file of the real one.
 
@@ -199,6 +208,8 @@ the saved copy and the offline miss. The Linux build was also tried in Ubuntu
 under WSL with the .NET runtime. The following checks are still open.
 
 - **Windows on a real PC:** an antivirus that is on, with launchers copied under many names. Whether shortcuts look right in the Start menu, taskbar pins, SmartScreen, the PATH message. GitHub's machines can't show these.
+- **A pinned shortcut after an upgrade,** on a real PC. The tests change a copy in a folder of their own. Whether the taskbar then starts the new version, and keeps its icon, can only be seen.
+- **Upgrading an app while it is open,** with a real window. The tests use a stand-in program.
 - **Linux:** a real desktop with the shortcuts in its menu.
 - **Safari on a Mac** for web apps, and whether an open Zed shows a new theme at once.
 - **macOS:** a real desktop. The Step 1 run was queued without a runner at review time. Check the latest result before merging.

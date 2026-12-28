@@ -1,4 +1,3 @@
-using Vapor.Core.Catalog;
 using Vapor.Core.Plans;
 using Vapor.Machine.Installed;
 using Vapor.Machine.Systems;
@@ -8,11 +7,14 @@ namespace Vapor.Machine.Kinds;
 /// <summary>Looks at everything on the computer that an app could run into. It changes nothing.</summary>
 internal sealed class AppFacts(Folders folders, Records records, ISystem system, SearchPath path)
 {
-    internal InstallFacts Gather(string product, AppRelease release)
+    /// <param name="product">The product, as source/product.</param>
+    /// <param name="commands">The commands the version wants.</param>
+    /// <param name="shortcuts">The shortcuts it wants.</param>
+    internal InstallFacts Gather(string product, IEnumerable<string> commands, IEnumerable<string> shortcuts)
     {
         var others = records.All().Where(entry => entry.FullName != product).ToArray();
-        return new([.. release.Commands.Keys.Select(name => Command(name, product, others))],
-            system.CanMakeShortcuts ? [.. release.Shortcuts.Keys.Where(name => IsTaken(name, product, others))] : [],
+        return new([.. commands.Select(name => Command(name, product, others))],
+            system.CanMakeShortcuts ? [.. shortcuts.Where(name => IsTaken(name, product, others))] : [],
             FreeBytes(), system.CanMakeCommands, system.CanMakeShortcuts);
     }
 

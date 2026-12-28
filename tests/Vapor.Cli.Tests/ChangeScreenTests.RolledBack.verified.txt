@@ -1,0 +1,9 @@
+﻿■ tool is back at 1.0.0
+  1.1.0 is skipped until a newer one comes out.
+  Its settings stay as they are. 1.1.0 may have changed them.
+  Restart tool to use 1.0.0.
+■ tool was not rolled back
+
+  There is no version to go back to.
+
+  Nothing was changed.

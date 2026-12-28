@@ -1,0 +1,9 @@
+﻿  nfty      2.12.0 → 2.13.0    would upgrade
+  tool      1.0.0 → 1.1.0      would upgrade
+
+■ 2 would be upgraded
+  crispr    0.1.0              newest
+
+■ Everything is up to date
+
+■ Nothing is installed yet

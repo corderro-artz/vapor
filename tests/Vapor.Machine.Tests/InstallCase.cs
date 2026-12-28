@@ -41,8 +41,11 @@ public abstract class InstallCase : IDisposable
 
     protected string Kept => Path.Combine(Folders.Root, "keep", "vaporsoft", "tool", ".tool");
 
+    /// <summary>An empty folder that is deleted with the rest.</summary>
+    private protected string NewFolder() => _root.CreateSubdirectory(Path.GetRandomFileName()).FullName;
+
     private protected Offer Make(string id = "tool", params Entry[] extra) =>
-        Offer.Make(_root.CreateSubdirectory(Path.GetRandomFileName()).FullName, id, extra);
+        Offer.Make(NewFolder(), id, extra);
 
     protected Answer<Outlook> Look(InstallRequest request) => Computer.Planner.Look(request);
 

@@ -19,7 +19,16 @@ public sealed class RecordFormatTests
           "previous": {
             "version": "2.12.0",
             "sha256": "b39b0e4e4dae73479927ab4b7e0893cbc0e28786dd3f170861d2ec95c1913425",
-            "platform": "win-x64"
+            "platform": "win-x64",
+            "commands": {
+              "nfty": "cli/Nfty"
+            },
+            "shortcuts": {
+              "nfty": "Nfty"
+            },
+            "keep": [
+              ".old"
+            ]
           },
           "skip": "2.14.0",
           "commands": {
@@ -52,6 +61,8 @@ public sealed class RecordFormatTests
     [InlineData("\"app\"", "\"font\"")]
     [InlineData("\"skip\"", "\"unknown\"")]
     [InlineData("\"2.14.0\"", "\"later\"")]
+    [InlineData("\"cli/Nfty\"", "\"/bin/sh\"")]
+    [InlineData("\".old\"", "\"..\"")]
     [InlineData("win-x64", "amiga")]
     [InlineData("}", "")]
     public void AnythingElseIsDamaged(string part, string other) =>
