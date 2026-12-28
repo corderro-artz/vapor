@@ -1,6 +1,6 @@
 # vapor design document
 
-December 27 and 28, 2026. This is the design that vapor is built from. When the code has to differ from it, change this page in the same pull request.
+December 27 and 28, 2026. This is the design that vapor is built from. When the code has to differ from it, change this page in the same pull request. "You" is the owner of vapor, who made the choices.
 
 Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-structure), [themes](#themes), [catalog format 1](#catalog-format-1), [checks and sources](#checks-and-sources).
 
