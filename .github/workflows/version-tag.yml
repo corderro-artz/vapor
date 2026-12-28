@@ -1,0 +1,27 @@
+# A tag is v and the version in Directory.Build.props, on a commit of main.
+# GitHub only matches the shape of a tag's name, so this checks the rest.
+name: Version tag
+
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  version-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)(\.([2-9]|[1-9][0-9]+))?)?$'
+          if ! [[ "$TAG" =~ $pattern ]]; then echo "::error::$TAG is not a version"; exit 1; fi
+          if [ "$TAG" != "v$version" ]; then echo "::error::The tag is $TAG, but the version is $version"; exit 1; fi
+          git merge-base --is-ancestor HEAD origin/main
