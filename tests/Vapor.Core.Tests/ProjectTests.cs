@@ -50,6 +50,8 @@ public sealed partial class ProjectTests
     [InlineData("v1.2.03", false)]
     [InlineData("v1a.2.3-alpha", false)]
     [InlineData("v1.2.3-preview", false)]
+    [InlineData("v1.2.3-beta.0", false)]
+    [InlineData("v1.2.3-beta.1", false)]
     [InlineData("v1.2.3-beta.02", false)]
     [InlineData("v1.2.3-beta.2x", false)]
     [InlineData("v1.2.3-alpha-beta", false)]
@@ -64,7 +66,7 @@ public sealed partial class ProjectTests
             .EnumerateArray().Select(pattern => pattern.GetString()!).ToList();
 
         // Only plain characters and sets of digits: a * would let anything through.
-        Assert.All(patterns, pattern => Assert.Matches(@"^refs/tags/v([a-z.-]|\[[01]-9\])+\z", pattern));
+        Assert.All(patterns, pattern => Assert.Matches(@"^refs/tags/v([a-z.-]|\[[012]-9\])+\z", pattern));
         Assert.Equal(allowed, patterns.Exists(pattern =>
             Regex.IsMatch($"refs/tags/{tag}", $@"^{pattern.Replace(".", @"\.", StringComparison.Ordinal)}\z")));
     }
