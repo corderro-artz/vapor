@@ -2,24 +2,28 @@
 
 # vapor
 
-**One small program that installs what you choose.**
+**Get the apps you want with one short command.**
 
-vapor installs, upgrades, rolls back and removes apps on Windows, Linux and macOS. It reads them from the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog), or from a catalog of your own.
+Tell vapor what you want and it takes care of the rest: it downloads the app, checks it, and puts it where you can use it. Later it can upgrade it, take you back a version, or remove it. It works on Windows, Linux and macOS, with the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog) or one of your own.
 
 [![CI](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/corderro-artz/vapor)](LICENSE)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512bd4)](https://dotnet.microsoft.com/download/dotnet/11.0)
-[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](#quick-start)
+[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](#get-vapor)
 
-> **Early version.** `0.3.0-alpha` has no released downloads yet, so you build it from source. It installs apps only. Themes, web apps and libraries are not there yet.
+> **It's early days.** This is `0.3.0-alpha`. It installs apps only, and themes, web apps and libraries are still to come.
 
-## Quick start
+## Get vapor
 
-You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a C compiler: the "Desktop development with C++" part of Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, or the Xcode command line tools on macOS.
+A one-line installer arrives with the first release. Until then you build it yourself, which takes a few minutes.
 
-**Windows**
+**You'll need** the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a C compiler: "Desktop development with C++" from Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, or the Xcode command line tools on macOS.
+
+**Windows** (PowerShell)
 
 ```powershell
+git clone https://github.com/corderro-artz/vapor
+cd vapor
 dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
 dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
 .\artifacts\native\vapor.exe install nfty
@@ -28,36 +32,38 @@ dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
 **Linux**
 
 ```sh
+git clone https://github.com/corderro-artz/vapor
+cd vapor
 dotnet publish src/Vapor.Cli -c Release -r linux-x64 -o artifacts/native
 ./artifacts/native/vapor install nfty
 ```
 
-On macOS, use `-r osx-arm64` or `-r osx-x64`.
+On macOS, follow the Linux steps with `-r osx-arm64` (Apple silicon) or `-r osx-x64` (Intel).
 
-## Commands
+## Everyday commands
 
-| Command | What it does |
+| To | Type |
 | --- | --- |
-| `vapor` | Show what the catalog offers |
-| `vapor search editor` | Find a product |
-| `vapor info nfty` | Show details and the newest versions |
-| `vapor install nfty` | Install the newest version |
-| `vapor install nfty@2.13.0` | Install or change to one version |
-| `vapor upgrade` | Upgrade everything, or only what you name |
-| `vapor rollback nfty` | Go back to the version you had before |
-| `vapor remove nfty` | Remove it and keep your settings |
-| `vapor remove nfty --purge` | Remove it and your settings |
-| `vapor list` | Show what is installed, and what has news |
+| See what's on offer | `vapor` |
+| Search | `vapor search editor` |
+| Read about an app | `vapor info nfty` |
+| Install it | `vapor install nfty` |
+| Get a particular version | `vapor install nfty@2.13.0` |
+| Upgrade everything | `vapor upgrade` |
+| Go back a version | `vapor rollback nfty` |
+| Remove it, keeping your settings | `vapor remove nfty` |
+| Remove it, settings and all | `vapor remove nfty --purge` |
+| See what you have | `vapor list` |
 
-`--dry-run` shows what `install`, `upgrade` and `remove` would do. `--offline` uses only what is on your computer. `--json` writes one object for scripts. `vapor <command> --help` lists the rest.
+Not sure what a command will do? Add `--dry-run` to `install`, `upgrade` or `remove` to look first. `--offline` sticks to what's already on your computer, `--json` is for scripts, and `vapor <command> --help` shows the rest.
 
-## What you get
+## You're in safe hands
 
-- **Checked downloads.** Every file has to match the size and SHA-256 in the catalog.
-- **No half installs.** If a run is stopped, the next one leaves you on the old version or the new one.
-- **A way back.** A rollback needs no download.
-- **Your settings stay.** Upgrades and removals keep the folders a product names for them.
-- **Your commands stay yours.** vapor asks before it shadows a command that another program has.
+- **Downloads are checked.** A file has to match the size and SHA-256 in the catalog.
+- **Nothing is left half done.** If a run is stopped, the next one leaves you on the old version or the new one.
+- **You can always step back.** A rollback doesn't download anything.
+- **Your settings stay put** when you upgrade or remove an app.
+- **Your commands stay yours.** vapor asks before it takes a name another program already uses.
 
 ## Where things go
 
@@ -67,7 +73,13 @@ On macOS, use `-r osx-arm64` or `-r osx-x64`.
 | Linux | `~/.local/share/vapor` | `~/.local/bin` |
 | macOS | `~/Library/Application Support/vapor` | `~/.local/bin` |
 
-vapor does not add the command folder to your `PATH` yet.
+vapor doesn't add the command folder to your `PATH` yet. On Windows, this does it for the window you have open:
+
+```powershell
+$env:Path += ";$env:LOCALAPPDATA\vapor\bin"
+```
+
+You can also set these:
 
 | Variable | What it changes |
 | --- | --- |
@@ -85,7 +97,7 @@ vapor does not add the command folder to your `PATH` yet.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test and submit a change, and [issues](https://github.com/corderro-artz/vapor/issues) to report a problem.
+Found a problem or have an idea? [Open an issue](https://github.com/corderro-artz/vapor/issues). To send a change, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
