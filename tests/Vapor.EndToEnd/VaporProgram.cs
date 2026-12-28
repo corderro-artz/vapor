@@ -9,14 +9,25 @@ internal sealed record Run(int Exit, string Output, string Errors);
 /// <summary>The native file. Its path is in <c>VAPOR_EXE</c>; without that, these tests are skipped.</summary>
 internal static class VaporProgram
 {
+    /// <summary>The Windows launcher, which has to be beside vapor.</summary>
+    public static string Launcher => Path.Combine(Path.GetDirectoryName(Exe)!, "vapor-launcher.exe");
+
+    private static string Exe
+    {
+        get
+        {
+            var path = Environment.GetEnvironmentVariable("VAPOR_EXE");
+            Assert.SkipWhen(string.IsNullOrEmpty(path), "Set VAPOR_EXE to the native file to run this. CONTRIBUTING.md says how to build it.");
+            return path!;
+        }
+    }
+
     public static Task<Run> RunAsync(params string[] arguments) =>
         RunAtAsync(Repository.PathOf("tests/contract/good"), arguments);
 
     public static async Task<Run> RunAtAsync(string catalog, params string[] arguments)
     {
-        var path = Environment.GetEnvironmentVariable("VAPOR_EXE");
-        Assert.SkipWhen(string.IsNullOrEmpty(path), "Set VAPOR_EXE to the native file to run this. CONTRIBUTING.md says how to build it.");
-
+        var path = Exe;
         var stop = TestContext.Current.CancellationToken;
         var start = new ProcessStartInfo(path, arguments) { RedirectStandardOutput = true, RedirectStandardError = true };
         start.Environment["VAPOR_CATALOG"] = catalog;

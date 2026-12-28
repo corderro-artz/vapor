@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha
+
+- The Windows launcher starts the program that the text file beside it names. It passes on the arguments, input, output, Ctrl+C and exit code.
+
 ## 0.1.0-alpha
 
 - Browse the catalog with `vapor`, `vapor search <text>` and `vapor info <product>[@version]`. All three support `--json` and `--offline`.
