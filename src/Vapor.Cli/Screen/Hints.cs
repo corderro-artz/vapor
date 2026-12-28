@@ -14,6 +14,13 @@ internal static class Hints
         return $"Type {string.Join(" or ", commands)} in a terminal{(shortcuts.Length == 0 ? "" : ", or " + shortcuts)}.";
     }
 
+    internal static string Size(long bytes) => bytes switch
+    {
+        < 1_000 => FormattableString.Invariant($"{bytes} bytes"),
+        < 1_000_000 => FormattableString.Invariant($"{bytes / 1_000} KB"),
+        _ => FormattableString.Invariant($"{bytes / 1_000_000} MB"),
+    };
+
     /// <summary>A platform such as win-x64, as people say it.</summary>
     internal static string System(string platform) => platform
         .Replace("win-", "Windows ", StringComparison.Ordinal)

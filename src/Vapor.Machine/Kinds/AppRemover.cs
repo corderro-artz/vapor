@@ -30,6 +30,19 @@ public sealed class AppRemover
     /// <summary>For the tests, which stop here as a power cut would.</summary>
     internal Action<string> Reached { get; init; } = _ => { };
 
+    /// <summary>
+    /// Every product that is installed, left something behind or was being removed when vapor stopped, as
+    /// source/product.
+    /// </summary>
+    public IReadOnlyList<string> Known() => [.. _records.All().Select(entry => entry.FullName)
+        .Concat(Within(_folders.Apps)).Concat(Within(_folders.Keep)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+    private static IEnumerable<string> Within(string root) => !Directory.Exists(root) ? [] :
+        from source in Directory.EnumerateDirectories(root)
+        from product in Directory.EnumerateDirectories(source)
+        where ProductId.Parse(Path.GetFileName(source)) is not null && ProductId.Parse(Path.GetFileName(product)) is not null
+        select $"{Path.GetFileName(source)}/{Path.GetFileName(product)}";
+
     /// <summary>Says what there is, and why it can't go now. It changes nothing.</summary>
     public Answer<Removable> Look(string source, ProductId id)
     {
@@ -79,7 +92,14 @@ public sealed class AppRemover
     private void Purge(KeptFolder kept)
     {
         _log.Add($"Deleting {kept.Path}");
-        Directory.Delete(kept.Path, recursive: true);
+        try
+        {
+            Directory.Delete(kept.Path, recursive: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            throw new ProblemException(Problem.PurgeFailed with { Detail = error.Message }, error);
+        }
     }
 
     private KeptFolder? Kept(string source, ProductId id)

@@ -44,6 +44,18 @@ public sealed class RemoveTests : InstallCase
     }
 
     [Fact]
+    public async Task KnowsWhatIsOrWasHere()
+    {
+        Assert.Empty(Remover().Known());
+        await InstallWithSettings();
+        Assert.Equal(["vaporsoft/tool"], Remover().Known());
+        await Remove();
+        Assert.Equal(["vaporsoft/tool"], Remover().Known());
+        await Remove(purge: true);
+        Assert.Empty(Remover().Known());
+    }
+
+    [Fact]
     public async Task WhatWasNeverThereIsNothingToDo()
     {
         var removed = await Remove(purge: true);

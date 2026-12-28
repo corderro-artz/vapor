@@ -1,0 +1,9 @@
+■ tool was not removed
+
+  A program of this product is open. Close it and try again.
+
+  Nothing was changed.
+■ tool is removed, but not all of what it kept
+
+  It is removed, but what it kept could not all be deleted. Run the same line again.
+  The disk said no.

@@ -19,13 +19,18 @@ internal sealed record ErrorView(string Code, int Exit, string Message, string? 
 /// <summary>What a command did to one product.</summary>
 internal sealed record ActionView(string Product, string? Kind, string Action, string? Version,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] string? Previous, string? Newest, string? Pulled,
-    string[]? Clashes, string[]? SkippedShortcuts, ErrorView? Error)
+    string[]? Clashes, string[]? SkippedShortcuts, ErrorView? Error, string? Kept = null)
 {
     internal static ActionView From(Outcome outcome) => new(outcome.Name, outcome.Kind?.ToString().ToLowerInvariant(), outcome.Action,
         outcome.Version?.ToString(), null, outcome.There?.Newer?.ToString(), outcome.There?.Pulled,
         outcome.Plan is { Clashes.Count: > 0 } plan ? [.. plan.Clashes.Select(clash => clash.Command)] : null,
         outcome.Plan is { SkippedShortcuts.Count: > 0 } skipping ? [.. skipping.SkippedShortcuts] : null,
         outcome.Problem is { } problem ? ErrorView.From(problem) : null);
+
+    internal static ActionView From(Removal removal) => new(removal.Name, removal.Kind?.ToString().ToLowerInvariant(), removal.Action,
+        removal.There?.Installed?.Current.Version.ToString(), null, null, null, null, null,
+        removal.Problem is { } problem ? ErrorView.From(problem) : null,
+        removal is { Purge: true, IsDone: true } ? null : removal.There?.Kept?.Path);
 }
 
 /// <summary>One installed product.</summary>
@@ -96,6 +101,10 @@ internal static class JsonScreen
     internal static void Write(IReadOnlyList<Outcome> outcomes, string? location, CatalogSnapshot? snapshot, Problem? error = null) =>
         Write("install", outcomes.Select(ActionView.From).ToArray(), location, snapshot, error, OutputJson.Default.ResponseActionView,
             outcomes.All(outcome => outcome.Problem is null));
+
+    internal static void Write(IReadOnlyList<Removal> removals, string? location, CatalogSnapshot? snapshot, Problem? error) =>
+        Write("remove", removals.Select(ActionView.From).ToArray(), location, snapshot, error, OutputJson.Default.ResponseActionView,
+            removals.All(removal => removal.Problem is null));
 
     internal static void Write(IReadOnlyList<Row> rows, string? location, CatalogSnapshot? snapshot) =>
         Write("list", rows.Select(InstalledView.From).ToArray(), location, snapshot, null, OutputJson.Default.ResponseInstalledView);

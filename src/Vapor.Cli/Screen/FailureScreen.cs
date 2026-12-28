@@ -13,11 +13,23 @@ internal sealed class FailureScreen(IAnsiConsole console)
         var lines = new Lines(console);
         var name = Lines.Short(outcome.Name);
         var isInstalled = problem.Code == Problem.Unfinished.Code;
-        lines.Headline(isInstalled ? $"{name} is installed, but not finished" : $"{name} was not installed");
+        Explain(lines, isInstalled ? $"{name} is installed, but not finished" : $"{name} was not installed", problem);
+        if (!isInstalled) WhatNow(lines, problem.Exit == ExitCode.Refused && outcome.Plan is not null ? outcome.Request?.Product : null);
+    }
+
+    internal void Write(string headline, Problem problem, bool nothingChanged)
+    {
+        var lines = new Lines(console);
+        Explain(lines, headline, problem);
+        if (nothingChanged) WhatNow(lines, null);
+    }
+
+    private static void Explain(Lines lines, string headline, Problem problem)
+    {
+        lines.Headline(headline);
         lines.Line();
         lines.Line("  " + problem.Message);
         foreach (var line in problem.Detail?.Split('\n') ?? []) lines.Line("  " + line);
-        if (!isInstalled) WhatNow(lines, problem.Exit == ExitCode.Refused && outcome.Plan is not null ? outcome.Request?.Product : null);
     }
 
     /// <param name="lines">Where it goes.</param>

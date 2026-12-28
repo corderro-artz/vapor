@@ -1,0 +1,10 @@
+■ tool would be removed
+  Version 1.0.0
+  Command tool
+  Shortcut The tool
+  Keeps C:/vapor/keep/vaporsoft/tool, 4 KB
+■ tool would be removed
+  Version 1.0.0
+  Command tool
+  Shortcut The tool
+  Deletes C:/vapor/keep/vaporsoft/tool, 4 KB
