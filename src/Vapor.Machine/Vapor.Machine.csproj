@@ -2,6 +2,7 @@
   <!-- The work on the computer: files, the network, other programs. It never talks to the person. -->
   <ItemGroup>
     <ProjectReference Include="../Vapor.Core/Vapor.Core.csproj" />
+    <PackageReference Include="Polly.Core" />
     <InternalsVisibleTo Include="Vapor.Machine.Tests" />
   </ItemGroup>
 </Project>

@@ -135,8 +135,15 @@
       "vapor.machine": {
         "type": "Project",
         "dependencies": {
-          "Vapor.Core": "[0.0.0-alpha, )"
+          "Polly.Core": "[8.9.1, )",
+          "Vapor.Core": "[0.2.0-alpha, )"
         }
+      },
+      "Polly.Core": {
+        "type": "CentralTransitive",
+        "requested": "[8.9.1, )",
+        "resolved": "8.9.1",
+        "contentHash": "L0vfggkkI2nDAW9lCFYSqX9g/+3TkVXhAq+sh6owBq656X9XW0kE2NG+dPYGNQGeK66HS1rKHRPWMm1bMv91kw=="
       }
     }
   }

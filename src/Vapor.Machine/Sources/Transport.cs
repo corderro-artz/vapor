@@ -4,14 +4,17 @@ namespace Vapor.Machine.Sources;
 
 internal static class Transport
 {
+    private const int MaxHops = 10;
+
     internal static bool Allowed(Uri uri) => uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0;
 
-    internal static async Task<HttpResponseMessage> RequestAsync(HttpClient http, Uri address, string? tag, CancellationToken stop)
+    internal static async Task<HttpResponseMessage> RequestAsync(HttpClient http, Uri address,
+        Action<HttpRequestHeaders> prepare, CancellationToken stop)
     {
-        for (var hop = 0; hop < 10; hop++)
+        for (var hop = 0; hop <= MaxHops; hop++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, address);
-            if (EntityTagHeaderValue.TryParse(tag, out var etag)) request.Headers.IfNoneMatch.Add(etag);
+            prepare(request.Headers);
             var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop).ConfigureAwait(false);
             if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308)) return response;
             using (response)
