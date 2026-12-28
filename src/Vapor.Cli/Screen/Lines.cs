@@ -17,7 +17,8 @@ internal sealed class Lines(IAnsiConsole console)
     {
         var text = SafeText.Display(value);
         if (text.Length > console.Profile.Width && text.TrimStart().Length > console.Profile.Width) text = text.TrimStart();
-        console.Write(new Text(text + Environment.NewLine));
+        // Not through Text, which breaks a line at the width of the terminal, or at 80 in a file. That would cut paths and hashes in two.
+        console.Profile.Out.Writer.WriteLine(text);
     }
 
     internal void Headline(string value)

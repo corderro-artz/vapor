@@ -43,4 +43,13 @@ public sealed class InstallScreenTests
     [InlineData("osx-arm64", "macOS arm64")]
     [InlineData("linux-x64", "Linux x64")]
     public void NamesTheSystem(string platform, string expected) => Assert.Equal(expected, Hints.System(platform));
+
+    /// <summary>A path that is cut in two can't be copied or searched for. A terminal wraps by itself.</summary>
+    [Fact]
+    public void NeverBreaksALongPath()
+    {
+        var path = "C:/Users/somebody/" + new string('a', 100) + "/tool.exe";
+        var text = Terminal.Render(console => new Lines(console).Line($"  {path} already has the command tool."), width: 80);
+        Assert.Contains(path + " already has the command tool.", text, StringComparison.Ordinal);
+    }
 }
