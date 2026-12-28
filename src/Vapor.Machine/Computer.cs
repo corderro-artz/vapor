@@ -20,7 +20,7 @@ public sealed class Computer
         Records = new(folders);
         _system = ThisSystem.Find(folders, launcher);
         _path = new(path, folders.Commands, _system.Endings);
-        Planner = new(Records, new(folders, Records, _system, _path));
+        Planner = new(folders, Records, new(folders, Records, _system, _path));
     }
 
     public Folders Folders { get; }
@@ -48,6 +48,6 @@ public sealed class Computer
 
     internal AppInstaller Installer(HttpClient http, TimeProvider clock, Log log, Action waiting, Action<string> reached) =>
         new(Records, new(http, Folders.Cache, clock), Planner, new(Folders, _system, log),
-            new(Folders, Records, _system, log), stop => LockFile.TakeAsync(Folders.Lock, clock, waiting, stop), log)
+            new(Records, new(Folders, Records, _system, log), stop => LockFile.TakeAsync(Folders.Lock, clock, waiting, stop), log), log)
         { Reached = reached };
 }

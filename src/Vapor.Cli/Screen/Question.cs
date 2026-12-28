@@ -7,10 +7,16 @@ namespace Vapor.Cli.Screen;
 
 internal static class Question
 {
-    /// <summary>Only a person or --allow-clash may say yes, because a catalog could name its command git.</summary>
-    internal static Outcome Settle(Outcome outcome, bool canAsk)
+    /// <summary>
+    /// A command that something else has takes a yes from a person or --allow-clash, because a catalog could name its
+    /// command git. Anything else that is asked takes a yes from a person or --yes.
+    /// </summary>
+    internal static Outcome Settle(Outcome outcome, bool canAsk, bool allowClash, bool yes)
     {
-        var refused = outcome.Plan?.Clashes.FirstOrDefault(clash => !canAsk || !Ask(clash));
+        if (outcome.Problem is not null) return outcome;
+        if (outcome.Question is { } question && !yes && !(canAsk && Ask(question)))
+            return outcome with { Problem = Problem.NotConfirmed with { Detail = question } };
+        var refused = allowClash ? null : outcome.Plan?.Clashes.FirstOrDefault(clash => !canAsk || !Ask(clash));
         return refused is null ? outcome : outcome with { Problem = Problem.CommandTaken with { Detail = Describe(refused) } };
     }
 
@@ -19,7 +25,7 @@ internal static class Question
     {
         if (removal is not { Problem: null, Purge: true, There.Kept: { } kept } || yes) return removal;
         var agreed = canAsk && Ask($"Delete {kept.Path}, {Hints.Size(kept.Size)}?");
-        return agreed ? removal : removal with { Problem = Problem.NotConfirmed };
+        return agreed ? removal : removal with { Problem = Problem.NotConfirmed with { Detail = "Deleting what a product keeps can't be undone." } };
     }
 
     internal static string Describe(Clash clash) => clash switch

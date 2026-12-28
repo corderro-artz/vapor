@@ -46,6 +46,11 @@ internal interface ISystem
 
     public void MakeShortcut(Shortcut shortcut);
 
+    /// <summary>Points the pinned copies of a shortcut at its program. Only Windows keeps copies.</summary>
+    /// <param name="shortcut">The shortcut.</param>
+    /// <param name="isOld">Whether a pinned copy starts what the shortcut started before.</param>
+    public void MovePins(Shortcut shortcut, Predicate<string> isOld);
+
     /// <summary>Makes a folder that leads to another one. It needs no special rights.</summary>
     public void LinkFolder(string link, string target);
 }

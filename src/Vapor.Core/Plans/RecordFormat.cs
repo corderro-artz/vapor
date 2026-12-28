@@ -14,7 +14,7 @@ internal sealed record RecordFile
     public required string Product { get; init; }
     public required string Kind { get; init; }
     public required RecordVersion Current { get; init; }
-    public RecordVersion? Previous { get; init; }
+    public RecordPrevious? Previous { get; init; }
     public string? Skip { get; init; }
     public Dictionary<string, string>? Commands { get; init; }
     public Dictionary<string, string>? Shortcuts { get; init; }
@@ -22,6 +22,16 @@ internal sealed record RecordFile
 }
 
 internal sealed record RecordVersion(string Version, string Sha256, string Platform);
+
+internal sealed record RecordPrevious
+{
+    public required string Version { get; init; }
+    public required string Sha256 { get; init; }
+    public required string Platform { get; init; }
+    public Dictionary<string, string>? Commands { get; init; }
+    public Dictionary<string, string>? Shortcuts { get; init; }
+    public string[]? Keep { get; init; }
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, AllowDuplicateProperties = false,
@@ -46,8 +56,21 @@ public static class RecordFormat
         Skip = product.Skip?.ToString(),
         Commands = Write(product.Commands),
         Shortcuts = Write(product.Shortcuts),
-        Keep = product.Keep.Count == 0 ? null : [.. product.Keep.Select(path => path.ToString())],
+        Keep = Write(product.Keep),
     }, RecordJson.Default.RecordFile);
+
+    private static RecordPrevious Write(PreviousVersion previous) => new()
+    {
+        Version = previous.Version.Version.ToString(),
+        Sha256 = previous.Version.Hash.ToString(),
+        Platform = previous.Version.Platform,
+        Commands = Write(previous.Commands),
+        Shortcuts = Write(previous.Shortcuts),
+        Keep = Write(previous.Keep),
+    };
+
+    private static string[]? Write(IReadOnlyList<SafePath> folders) =>
+        folders.Count == 0 ? null : [.. folders.Select(path => path.ToString())];
 
     private static RecordVersion Write(InstalledVersion version) =>
         new(version.Version.ToString(), version.Hash.ToString(), version.Platform);
@@ -78,12 +101,20 @@ public static class RecordFormat
         return damaged ? null : product with { Previous = previous, Skip = skip };
     }
 
-    private static InstalledProduct? WithFiles(InstalledProduct product, RecordFile file)
+    private static InstalledProduct? WithFiles(InstalledProduct product, RecordFile file) =>
+        Files(file.Commands, file.Shortcuts, file.Keep) is { } files
+            ? product with { Commands = files.Commands, Shortcuts = files.Shortcuts, Keep = files.Keep } : null;
+
+    private static PreviousVersion? Read(RecordPrevious file) =>
+        Read(new RecordVersion(file.Version, file.Sha256, file.Platform)) is { } version
+        && Files(file.Commands, file.Shortcuts, file.Keep) is { } files ? new(version, files.Commands, files.Shortcuts, files.Keep) : null;
+
+    private static (IReadOnlyDictionary<string, SafePath> Commands, IReadOnlyDictionary<string, SafePath> Shortcuts,
+        IReadOnlyList<SafePath> Keep)? Files(Dictionary<string, string>? commandFile, Dictionary<string, string>? shortcutFile, string[]? keepFile)
     {
-        if (Programs.ReadMap(file.Commands, false) is not { } commands) return null;
-        if (Programs.ReadMap(file.Shortcuts, true) is not { } shortcuts) return null;
-        return Programs.KeptFolders(file.Keep, commands.Values.Concat(shortcuts.Values)) is { } keep
-            ? product with { Commands = commands, Shortcuts = shortcuts, Keep = keep } : null;
+        if (Programs.ReadMap(commandFile, false) is not { } commands) return null;
+        if (Programs.ReadMap(shortcutFile, true) is not { } shortcuts) return null;
+        return Programs.KeptFolders(keepFile, commands.Values.Concat(shortcuts.Values)) is { } keep ? (commands, shortcuts, keep) : null;
     }
 
     private static InstalledVersion? Read(RecordVersion file) =>

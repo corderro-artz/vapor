@@ -55,6 +55,12 @@ internal static class Listing
         var newer = InstallRules.Newer(product, installed, Session.Platform);
         if (InstallRules.HashChanged(product, installed.Current)) return row with { Newest = newer, Note = Problem.HashChanged.Code };
         if (product.Pulled.TryGetValue(installed.Current.Version, out var reason)) return row with { Newest = newer, Note = "pulled", Pulled = reason };
-        return row with { Newest = newer, Note = newer is null ? null : "newer" };
+        return row with { Newest = newer, Note = NewsOf(installed, newer) };
     }
+
+    private static string? NewsOf(InstalledProduct installed, SemVersion? newer) => newer switch
+    {
+        { } version => InstallRules.IsSkipped(installed, version) ? "rolled-back" : "newer",
+        null => null,
+    };
 }

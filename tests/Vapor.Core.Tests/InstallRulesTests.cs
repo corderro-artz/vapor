@@ -34,6 +34,7 @@ public sealed class InstallRulesTests
         Choice choice => choice switch
         {
             NewApp app => $"new {app.Release.Version} {app.Build}",
+            OnDisk => "on disk",
             AlreadyInstalled there => $"there {there.Installed.Current.Version} newer:{there.Newer} pulled:{there.Pulled}",
         },
         Problem problem => problem.Code,
@@ -66,7 +67,7 @@ public sealed class InstallRulesTests
     [InlineData("1.1.0", "1.1.0", "there 1.1.0 newer: pulled:")]
     [InlineData("1.0.0", null, "there 1.0.0 newer:1.1.0 pulled:")]
     [InlineData("1.2.0", null, "there 1.2.0 newer: pulled:Loses files")]
-    [InlineData("1.0.0", "1.1.0", "version-change-not-supported")]
+    [InlineData("1.0.0", "1.1.0", "new 1.1.0 win-x64")]
     public void LeavesWhatIsInstalled(string installed, string? exact, string expected)
     {
         var product = Tool(Kind.App, new() { [V("1.2.0")] = "Loses files" }, App("1.2.0"), App("1.1.0"), App("1.0.0"));

@@ -15,6 +15,9 @@ public sealed record Folders(string Root, string Cache, string Logs, string Comm
 {
     private static StringComparison Same => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
+    /// <summary>Where Windows keeps the copies of shortcuts that a person pinned.</summary>
+    public string Pins { get; init; } = "";
+
     internal string Apps => Path.Combine(Root, "apps");
 
     internal string State => Path.Combine(Root, "state");
@@ -27,7 +30,9 @@ public sealed record Folders(string Root, string Cache, string Logs, string Comm
         if (OperatingSystem.IsWindows())
         {
             var folders = Under(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vapor"));
-            return folders with { Shortcuts = Environment.GetFolderPath(Environment.SpecialFolder.Programs) };
+            var pins = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned");
+            return folders with { Shortcuts = Environment.GetFolderPath(Environment.SpecialFolder.Programs), Pins = pins };
         }
         var person = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var commands = Path.Combine(person, ".local", "bin");
@@ -45,7 +50,8 @@ public sealed record Folders(string Root, string Cache, string Logs, string Comm
 
     /// <summary>Everything in one folder, commands and shortcuts too.</summary>
     public static Folders Under(string root) => new(root, Path.Combine(root, "cache"), Path.Combine(root, "logs"),
-        Path.Combine(root, "bin"), Path.Combine(root, "shortcuts"));
+        Path.Combine(root, "bin"), Path.Combine(root, "shortcuts"))
+    { Pins = Path.Combine(root, "pins") };
 
     // The standard for these says that a relative path has to be ignored.
     private static string Xdg(string name, string otherwise) =>
@@ -64,8 +70,11 @@ public sealed record Folders(string Root, string Cache, string Logs, string Comm
         Path.GetFullPath(Path.Combine(KeptBy(source, id), folder.ToString()));
 
     /// <summary>The full path of a program in the version that is in use.</summary>
-    internal string Program(InstalledProduct product, SafePath program) => Path.GetFullPath(Path.Combine(
-        Version(product.Source, product.Id, product.Current.Version), AppContents.File(program, product.Current.Platform)));
+    internal string Program(InstalledProduct product, SafePath program) => Program(product, product.Current, program);
+
+    /// <summary>The full path of a program in one of the versions of a product.</summary>
+    internal string Program(InstalledProduct product, InstalledVersion version, SafePath program) => Path.GetFullPath(Path.Combine(
+        Version(product.Source, product.Id, version.Version), AppContents.File(program, version.Platform)));
 
     /// <summary>The product that a program belongs to, as source/product, or null if vapor didn't install it.</summary>
     internal string? Owner(string? program)

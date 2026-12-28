@@ -44,6 +44,11 @@ internal abstract class UnixSystem(Folders folders) : ISystem
 
     public abstract void MakeShortcut(Shortcut shortcut);
 
+    // Nothing keeps a copy of a shortcut.
+    public void MovePins(Shortcut shortcut, Predicate<string> isOld)
+    {
+    }
+
     public void LinkFolder(string link, string target) => Directory.CreateSymbolicLink(link, target);
 }
 

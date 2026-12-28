@@ -1,0 +1,14 @@
+﻿  nfty      2.12.0 → 2.13.0    done
+    Restart nfty to use 2.13.0.
+  crispr    0.1.0              newest
+  old       1.1.0 → 1.0.0      done
+    1.1.0 was pulled: Loses files
+  held      1.0.0              1.1.0 skipped after a rollback
+  gone      1.0.0              no longer in the catalog
+■ busy was not upgraded
+
+  Stopped.
+
+  Nothing was changed.
+
+■ 2 upgraded    undo with vapor rollback <product>
