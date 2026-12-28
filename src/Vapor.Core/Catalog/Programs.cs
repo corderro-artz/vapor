@@ -18,7 +18,7 @@ internal static partial class Programs
         return keep is null ? Problem.InvalidApp : new AppRelease(version, downloads, commands, shortcuts, keep);
     }
 
-    private static List<SafePath>? KeptFolders(string[]? folders, IEnumerable<SafePath> programs)
+    internal static List<SafePath>? KeptFolders(string[]? folders, IEnumerable<SafePath> programs)
     {
         if (folders is { Length: 0 }) return null;
         var keep = new List<SafePath>();
@@ -32,7 +32,7 @@ internal static partial class Programs
         return keep;
     }
 
-    private static Dictionary<string, SafePath>? ReadMap(Dictionary<string, string>? values, bool shortcuts)
+    internal static Dictionary<string, SafePath>? ReadMap(Dictionary<string, string>? values, bool shortcuts)
     {
         var paths = new Dictionary<string, SafePath>(StringComparer.Ordinal);
         if (values is { Count: 0 }) return null;
