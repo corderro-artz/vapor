@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.Reflection;
 using Spectre.Console;
 using Vapor.Cli.Commands;
 using Vapor.Cli.Screen;
@@ -25,7 +24,7 @@ internal static class Composition
 
         var folders = Folders.Find();
         var log = new Log(folders.Logs, TimeProvider.System, shared.Verbose ? Console.Error.WriteLine : null);
-        log.Add($"vapor {Version} {string.Join(' ', args)}");
+        log.Add($"vapor {Myself.Version} {string.Join(' ', args)}");
         try
         {
             using var http = Source.CreateClient();
@@ -45,8 +44,6 @@ internal static class Composition
             return (int)ExitCode.Failed;
         }
     }
-
-    private static string Version => typeof(Composition).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
     private static int WrongUse(ParseResult parsed, string? location, bool json)
     {
@@ -76,6 +73,7 @@ internal sealed class CommandLine
         var list = new Command("list", "Show what is installed, and what has news.");
         list.SetAction((_, stop) => Listing.RunAsync(Session, stop));
         Root.Subcommands.Add(list);
+        Root.Subcommands.Add(SetupCommand.Make(() => Session));
     }
 
     internal RootCommand Root { get; }

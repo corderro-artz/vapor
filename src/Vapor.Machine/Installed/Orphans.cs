@@ -24,6 +24,10 @@ internal sealed class Orphans(Folders folders, ISystem system, Log log)
         reached("shortcuts");
     }
 
+    /// <summary>The names of the commands and shortcuts that <see cref="Delete"/> would take.</summary>
+    internal IEnumerable<string> Find(IReadOnlyDictionary<string, Entry> entries) =>
+        system.Commands().Concat(system.Shortcuts()).Where(made => IsLeft(made, entries)).Select(made => made.Name);
+
     /// <summary>It leads into a product of vapor's that has no record.</summary>
     private bool IsLeft(Made made, IReadOnlyDictionary<string, Entry> entries) =>
         folders.Owner(made.Program) is { } owner && !entries.ContainsKey(owner);

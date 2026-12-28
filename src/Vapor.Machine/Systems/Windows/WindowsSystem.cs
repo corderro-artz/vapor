@@ -45,7 +45,7 @@ internal sealed class WindowsSystem(Folders folders, string launcher) : ISystem
     public void DeleteCommand(string name)
     {
         // The launcher goes first. The text file says that vapor made it, so it goes last.
-        File.Delete(CommandPath(name));
+        if (File.Exists(CommandPath(name))) Leftovers.DeleteRunning(CommandPath(name));
         File.Delete(TargetOf(name));
     }
 

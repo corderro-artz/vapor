@@ -1,0 +1,17 @@
+﻿■ vapor 1.0.0 is set up
+  Copied vapor 1.0.0 into place
+  Cleared away C:/vapor/apps/vaporsoft/tool/.new-abc
+  Made the command vapor
+  Made the shortcut The tool
+  Linked vaporsoft/tool .settings
+  Added C:/vapor/bin to your PATH. Open a new terminal to use it.
+■ vapor 1.0.0 is in place, with nothing to do
+■ vapor 1.0.0 is set up
+  Copied vapor 1.0.0 into place
+  Cleared away C:/vapor/apps/vaporsoft/tool/.new-abc
+  Made the command vapor
+  Made the shortcut The tool
+  Linked vaporsoft/tool .settings
+  Add this line to the start-up file of your shell:
+  export PATH=x
+  /usr/bin/vapor already has the command vapor. Use vaporsoft, or run vaporsoft setup --allow-clash.

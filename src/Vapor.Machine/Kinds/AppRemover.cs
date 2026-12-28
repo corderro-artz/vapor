@@ -23,9 +23,11 @@ public sealed class AppRemover
     private readonly Reconcile _reconcile;
     private readonly Func<CancellationToken, Task<IDisposable>> _lock;
     private readonly Log _log;
+    private readonly Itself _itself;
 
-    internal AppRemover(Folders folders, Records records, Reconcile reconcile, Func<CancellationToken, Task<IDisposable>> takeLock, Log log) =>
-        (_folders, _records, _reconcile, _lock, _log) = (folders, records, reconcile, takeLock, log);
+    internal AppRemover(Folders folders, Records records, Reconcile reconcile, Itself itself,
+        Func<CancellationToken, Task<IDisposable>> takeLock, Log log) =>
+        (_folders, _records, _reconcile, _itself, _lock, _log) = (folders, records, reconcile, itself, takeLock, log);
 
     /// <summary>For the tests, which stop here as a power cut would.</summary>
     internal Action<string> Reached { get; init; } = _ => { };
@@ -43,6 +45,12 @@ public sealed class AppRemover
         where ProductId.Parse(Path.GetFileName(source)) is not null && ProductId.Parse(Path.GetFileName(product)) is not null
         select $"{Path.GetFileName(source)}/{Path.GetFileName(product)}";
 
+    /// <summary>Every installed product but vapor itself, which can only go after them.</summary>
+    public IReadOnlyList<string> Others() => _itself.Others();
+
+    /// <summary>Why vapor stays for now.</summary>
+    public static Problem StillThere(IEnumerable<string> others) => Itself.StillThere(others);
+
     /// <summary>Says what there is, and why it can't go now. It changes nothing.</summary>
     public Answer<Removable> Look(string source, ProductId id)
     {
@@ -50,7 +58,7 @@ public sealed class AppRemover
         if (entry?.Problem is { } problem) return problem;
         // Also without a record: a stopped removal can leave the folder of a program that is open.
         var folder = _folders.Product(source, id);
-        if (Directory.Exists(folder) && Running.From(folder)) return Problem.InUse;
+        if (Directory.Exists(folder) && Running.From(folder, exceptMe: Itself.Is(source, id))) return Problem.InUse;
         return new Removable(entry?.Product, Kept(source, id));
     }
 
@@ -73,7 +81,9 @@ public sealed class AppRemover
                 Problem problem => throw new ProblemException(problem),
             };
             stop.ThrowIfCancellationRequested();
+            _itself.GoesLast(source, id);
             if (there.Installed is not null) Forget(source, id);
+            _itself.Leave(source, id);
             if (purge && there.Kept is { } kept) Purge(kept);
             return there;
         }

@@ -7,7 +7,9 @@ namespace Vapor.Machine.Installed;
 internal static class Running
 {
     /// <summary>Some program's own file is in this folder, or below it.</summary>
-    internal static bool From(string folder)
+    /// <param name="folder">The folder.</param>
+    /// <param name="exceptMe">vapor taking itself off doesn't count.</param>
+    internal static bool From(string folder, bool exceptMe = false)
     {
         var full = Path.GetFullPath(folder);
         // Linux and macOS name a program by where its file really is, and Windows by the way it was started.
@@ -17,7 +19,7 @@ internal static class Running
         var programs = Process.GetProcesses();
         try
         {
-            return programs.Select(FileOf).Any(file => file is not null && inside.Any(start => file.StartsWith(start, comparison)));
+            return programs.Where(program => !exceptMe || program.Id != Environment.ProcessId).Select(FileOf).Any(file => file is not null && inside.Any(start => file.StartsWith(start, comparison)));
         }
         finally
         {
