@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rules and choices. It refers to no other project and to no package that ends up in vapor. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Vapor.Core.Tests" />
+  </ItemGroup>
+</Project>

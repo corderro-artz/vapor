@@ -1,0 +1,78 @@
+# Checks every pull request and every push to main, on Windows and Linux.
+# macOS has its own workflow, macos.yml, so that nothing here waits for a Mac.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Windows, runner: windows-latest, target: win-x64, exe: vapor.exe }
+          # The oldest Linux that vapor runs on is the one its file is built on.
+          - { system: Linux, runner: ubuntu-22.04, target: linux-x64, exe: vapor }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Vapor.slnx
+      - name: Check the format
+        if: matrix.system == 'Linux'
+        run: dotnet format Vapor.slnx --no-restore --verify-no-changes
+      - name: Build
+        run: dotnet build Vapor.slnx -c Release --no-restore
+      - name: See that a banned call stops the build
+        if: matrix.system == 'Linux'
+        run: |
+          echo 'namespace Vapor.Core; internal static class Probe { internal static bool Reads(string path) => File.Exists(path); }' > src/Vapor.Core/Probe.cs
+          if dotnet build src/Vapor.Core -c Release --no-restore > probe.log; then echo "::error::Vapor.Core could read a file"; exit 1; fi
+          grep -q RS0030 probe.log
+          rm src/Vapor.Core/Probe.cs probe.log
+          dotnet build src/Vapor.Core -c Release --no-restore
+      - name: Build the native file
+        run: dotnet publish src/Vapor.Cli -c Release -r ${{ matrix.target }} -o artifacts/native
+      - name: Build the launcher
+        if: matrix.system == 'Windows'
+        run: dotnet publish src/Vapor.Launcher -c Release -r ${{ matrix.target }} -o artifacts/native
+      - name: Check its size
+        run: |
+          size=$(wc -c < "artifacts/native/${{ matrix.exe }}")
+          echo "$((size / 1024)) KB" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt $((15 * 1024 * 1024)) ]; then echo "::error::The file is larger than 15 MB"; exit 1; fi
+      - name: Test
+        run: dotnet test --solution Vapor.slnx -c Release --no-build
+        env:
+          VAPOR_EXE: ${{ github.workspace }}/artifacts/native/${{ matrix.exe }}
+
+  # The one check that main requires. It waits for all the others.
+  ci:
+    if: always()
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.check.result }}

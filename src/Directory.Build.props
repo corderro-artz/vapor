@@ -1,0 +1,14 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+
+  <PropertyGroup>
+    <!-- Everything here ends up in a native file, so the checks for that run in every build. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!-- Calls that don't belong in a project are named in its BannedSymbols.txt and stop the build. -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/BannedSymbols.txt')">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/BannedSymbols.txt" />
+  </ItemGroup>
+</Project>

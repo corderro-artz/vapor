@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Vapor.Core/Vapor.Core.csproj" />
+  </ItemGroup>
+</Project>

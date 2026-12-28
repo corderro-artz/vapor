@@ -1,0 +1,1 @@
+T:System.Console;Vapor.Machine never talks to the person. Report progress, and Vapor.Cli shows it.

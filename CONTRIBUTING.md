@@ -1,0 +1,79 @@
+# Working on vapor
+
+## Build and test
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). `global.json` names the exact version.
+
+```sh
+dotnet build Vapor.slnx
+dotnet test --solution Vapor.slnx
+dotnet format Vapor.slnx --verify-no-changes
+```
+
+The end-to-end tests run the native file and are skipped until they know where it is. Building that file needs a C compiler too: the "Desktop development with C++" part of Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, the Xcode command line tools on macOS.
+
+```sh
+dotnet publish src/Vapor.Cli -c Release -r linux-x64 -o artifacts/native
+VAPOR_EXE="$PWD/artifacts/native/vapor" dotnet test --solution Vapor.slnx
+```
+
+```powershell
+dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
+$env:VAPOR_EXE = "$PWD\artifacts\native\vapor.exe"
+dotnet test --solution Vapor.slnx
+```
+
+After adding or changing a package, commit the `packages.lock.json` files that `dotnet restore` changed. CI refuses a build whose lock files are out of date. A new SDK version changes them too.
+
+## The code
+
+- **One part decides, one part does, one part talks.** `Vapor.Core` has the rules and touches nothing. `Vapor.Machine` works with files, the network and other programs, and never talks to the person. `Vapor.Cli` is what people type and see. References only point down: `Cli` to `Machine` to `Core`.
+- **Banned calls** are in `BannedSymbols.txt` of each project, with what to do instead.
+- **Warnings stop the build.** So does a method with more than 10 paths through it, or a class that knows more than 40 others.
+- **Everything is `internal`** unless another project needs it.
+- **An interface needs two real versions behind it.** A test is not one of them: tests use real temporary folders and a pretend server.
+- **A check is switched off only in the code,** on the one line, with the reason beside it.
+- **Package versions** are in `Directory.Packages.props` and nowhere else. A new package has to work with Native AOT.
+- **A choice that isn't in `docs/design.md`** gets a paragraph in `docs/decisions.md`.
+
+## Branches and commits
+
+- Small inline fixes are committed straight to main.
+- Larger work gets a branch named `<type>/<short-description>`, such as `feat/read-catalog` or `fix/slow-start`, in a git worktree of its own, and reaches main through a pull request.
+- Commit often, in logical steps, and write the messages as Conventional Commits: `feat: read a catalog`, `fix(cli): keep the exit code`.
+- **Ask the owner before pushing commits.** Push only once they have approved.
+- **Code written by an agent is merged only through a pull request that the owner has reviewed,** apart from small inline fixes. A pull request is merged once CI passes, and the owner merges it.
+- CI itself needs no approval.
+
+## Versions
+
+- [Semantic Versioning 2.0.0](https://semver.org), strictly. The version is `<Version>` in `Directory.Build.props`, and a test checks it.
+- PATCH is for fixes that change nothing about how vapor is used. MINOR is for features that break nothing. MAJOR is for breaking changes. Below 1.0 a breaking change raises MINOR instead.
+- A version may have a label: `-alpha`, then `-beta`, then `-rc`, then none. A repeated label is numbered from 2: `1.0.0-beta`, `1.0.0-beta.2`.
+- Raise the version in the same commit or pull request as the work, with its lines under `## <version>` in `CHANGELOG.md`.
+
+## Tags and releases
+
+- The owner decides when there is a release. Nobody tags or releases without their word.
+- A tag is `v` and the version: `v0.1.0-alpha`. There is one for each version, on a commit of main where the project has that version. There are no other tags, also not for documentation or milestones.
+- Each tag has one GitHub release with the tag as its title. It is a prerelease if the version has a label.
+- Push the tag first, then make the release with `gh release create <tag> --verify-tag`. Never use `--no-verify` to get round a hook.
+- A published tag is never moved, renamed or deleted, and a release is never deleted.
+
+## Protecting this repository
+
+`.github/rulesets/` has GitHub's rules, one file each:
+
+- **main-history:** nobody can force-push or delete main.
+- **main-pull-request:** main changes only through a pull request whose `ci` check passed, with no approval needed. The repository's admin may skip this for a small fix.
+- **version-tags-kept:** a tag that starts with `v` can be made, but nobody can change or delete it.
+- **version-tags-only:** a tag whose name isn't a version can't be made. The file lists every form a version can have, up to `v99.999.999` with labels up to `.99`. `version-tag.yml` checks that the tag is this project's version.
+
+Releases are immutable as well, so a published one can't be changed.
+
+All of it has been on since December 28, 2026. The files do nothing by themselves: after changing one, change the rule on GitHub too. `docs/handoff.md` says how to check them. These lines turn all of them on in a repository that has none, in PowerShell from this folder:
+
+```powershell
+Get-ChildItem .github/rulesets/*.json | ForEach-Object { gh api -X POST repos/corderro-artz/vapor/rulesets --input $_.FullName }
+gh api -X PUT repos/corderro-artz/vapor/immutable-releases
+```
