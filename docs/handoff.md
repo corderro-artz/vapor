@@ -90,10 +90,10 @@ A rule can be on and still be an older one, so check the tag names too:
 
 ```sh
 id=$(gh api repos/corderro-artz/vapor/rulesets --jq '.[] | select(.name == "Version tags only") | .id')
-gh api repos/corderro-artz/vapor/rulesets/$id --jq '.conditions.ref_name.exclude | length'
+gh api repos/corderro-artz/vapor/rulesets/$id --jq '.conditions.ref_name.exclude | length, any(endswith("-beta.[2-9]"))'
 ```
 
-This has to show 180. If it shows 8, the rule still has the first patterns, which let `v1.2.3.4` and `v01.2.3` through and refuse `v1.2.100`. Replace it with the file, and check again:
+This has to show 180 and `true`. If it shows 8, the rule still has the first patterns, which let `v1.2.3.4` and `v01.2.3` through and refuse `v1.2.100`. With 180 and `false` it still lets `v1.2.3-beta.0` and `v1.2.3-beta.1` through. Replace it with the file, and check again:
 
 ```sh
 gh api -X PUT repos/corderro-artz/vapor/rulesets/$id --input .github/rulesets/version-tags-only.json
