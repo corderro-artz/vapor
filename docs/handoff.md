@@ -143,7 +143,7 @@ Small choices for step 1, already made:
 
 Start from main once the pull request of step 0 is merged, or from its branch before that.
 
-The tests never read the real catalog. They set `VAPOR_CATALOG` to the good one in `tests/contract`.
+The tests of a pull request never need the real catalog: they set `VAPOR_CATALOG` to the good one in `tests/contract`. The nightly test reads every file of the real one.
 
 ## Not tried yet
 
