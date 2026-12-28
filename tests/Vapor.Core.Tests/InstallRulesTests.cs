@@ -77,11 +77,11 @@ public sealed class InstallRulesTests
     public void WarnsWhenAPublishedVersionChanged() => Assert.Equal("hash-changed", Chosen(Ask(Tool(App("1.0.0", 'b'))), Have("1.0.0", 'a')));
 
     private static Answer<InstallPlan> Plan(CommandFacts command, string[]? shortcuts = null, long? free = 4000, bool launcher = true,
-        string platform = Windows)
+        string platform = Windows, bool canMakeShortcuts = true)
     {
         var request = Ask(Tool(App("1.0.0")), platform: platform);
         var app = InstallRules.Choose(request, null) is Choice and NewApp chosen ? chosen : throw new InvalidOperationException();
-        return InstallRules.Plan(request, app, new([command], shortcuts ?? [], free, launcher));
+        return InstallRules.Plan(request, app, new([command], shortcuts ?? [], free, launcher, canMakeShortcuts));
     }
 
     private static readonly CommandFacts s_free = new("tool", null, false, null);
@@ -108,6 +108,18 @@ public sealed class InstallRulesTests
         var plan = Plan(s_free, ["Tool"]) is InstallPlan made ? made : throw new InvalidOperationException();
         Assert.Empty(plan.Record.Shortcuts);
         Assert.Equal(["Tool"], plan.SkippedShortcuts);
+    }
+
+    [Fact]
+    public void MakesNoShortcutWhereThereAreNone() =>
+        Assert.True(Plan(s_free, canMakeShortcuts: false) is InstallPlan { SkippedShortcuts.Count: 0, Record.Shortcuts.Count: 0 });
+
+    [Fact]
+    public void AShortcutKeepsItsIdInEveryVersion()
+    {
+        Assert.Equal("vapor.vaporsoft.tool.2e53bdcd", Have("1.0.0").ShortcutId("Tool"));
+        Assert.Equal(Have("1.0.0").ShortcutId("Tool"), Have("2.0.0").ShortcutId("Tool"));
+        Assert.NotEqual(Have("1.0.0").ShortcutId("Tool"), Have("1.0.0").ShortcutId("Tool 2"));
     }
 
     [Fact]

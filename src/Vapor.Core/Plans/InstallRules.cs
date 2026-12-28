@@ -64,14 +64,15 @@ public static class InstallRules
             return Problem.NoSpace with { Detail = $"needed  {Megabytes(app.Download.Size * SpaceForEachByte)}\nfree    {Megabytes(facts.FreeBytes.Value)}" };
 
         var release = app.Release;
-        var shortcuts = release.Shortcuts.Where(item => !facts.TakenShortcuts.Contains(item.Key))
+        var wanted = facts.CanMakeShortcuts ? release.Shortcuts : new Dictionary<string, SafePath>();
+        var shortcuts = wanted.Where(item => !facts.TakenShortcuts.Contains(item.Key))
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
         var record = new InstalledProduct(request.Source, product.Id, Kind.App, new(release.Version, app.Download.Hash, app.Build),
             null, null, release.Commands, shortcuts, release.Keep);
         return new InstallPlan(record, release, app.Download, app.Build != request.Platform,
             [.. facts.Commands.Where(command => command.Product is not null || command.Other is not null)
                 .Select(command => new Clash(command.Name, command.Product, command.Other))],
-            [.. release.Shortcuts.Keys.Where(name => !shortcuts.ContainsKey(name))]);
+            [.. wanted.Keys.Where(name => !shortcuts.ContainsKey(name))]);
     }
 
     private static string Megabytes(long bytes) => FormattableString.Invariant($"{bytes / 1_000_000} MB");

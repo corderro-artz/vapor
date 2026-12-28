@@ -44,7 +44,7 @@ public sealed class SourceTests : IDisposable
     }
 
     private Task<Answer<CatalogSnapshot>> Read(bool offline = false, string? address = null) =>
-        _source.ReadAsync(address, offline, TestContext.Current.CancellationToken);
+        _source.ReadAsync(address, offline, Source.Glance, TestContext.Current.CancellationToken);
 
     private void Respond()
     {

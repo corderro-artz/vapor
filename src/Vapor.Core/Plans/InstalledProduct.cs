@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Vapor.Core.Catalog;
 using Vapor.Core.Safety;
 using Vapor.Core.Versions;
@@ -18,4 +20,11 @@ public sealed record InstalledProduct(string Source, ProductId Id, Kind Kind, In
     IReadOnlyDictionary<string, SafePath> Shortcuts, IReadOnlyList<SafePath> Keep)
 {
     public string FullName => $"{Source}/{Id}";
+
+    /// <summary>
+    /// How Windows knows a shortcut's program as the same one in every version. It never changes once released,
+    /// because pins in the taskbar hang on it.
+    /// </summary>
+    public string ShortcutId(string shortcut) =>
+        $"vapor.{Source}.{Id}.{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(shortcut)))[..8]}";
 }

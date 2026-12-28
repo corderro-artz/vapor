@@ -30,8 +30,9 @@ public sealed record CommandFacts(string Name, string? Product, bool InTheWay, O
 /// <param name="TakenShortcuts">Shortcuts with these names belong to something else.</param>
 /// <param name="FreeBytes">What the disk has left, or null if nobody can tell.</param>
 /// <param name="CanMakeCommands">On Windows the launcher has to be there.</param>
+/// <param name="CanMakeShortcuts">macOS has none in format 1.</param>
 public sealed record InstallFacts(IReadOnlyList<CommandFacts> Commands, IReadOnlyCollection<string> TakenShortcuts,
-    long? FreeBytes, bool CanMakeCommands);
+    long? FreeBytes, bool CanMakeCommands, bool CanMakeShortcuts);
 
 /// <summary>A command that something else has too. The person decides.</summary>
 public sealed record Clash(string Command, string? Product, OtherProgram? Other);
@@ -44,3 +45,6 @@ public sealed record Clash(string Command, string? Product, OtherProgram? Other)
 /// <param name="SkippedShortcuts">Not made, because something else has the name.</param>
 public sealed record InstallPlan(InstalledProduct Record, AppRelease Release, Download Download, bool Substitute,
     IReadOnlyList<Clash> Clashes, IReadOnlyList<string> SkippedShortcuts);
+
+/// <summary>What there is to do for one product: carry out a plan, or nothing.</summary>
+public union Outlook(InstallPlan, AlreadyInstalled);
