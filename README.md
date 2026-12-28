@@ -2,12 +2,26 @@
 
 A small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list: apps, themes, web apps and libraries.
 
-**It can't install anything yet.** This is the empty shell: the projects, the checks and the tests that everything else is built on.
+Version `0.1.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog).
+It lets you browse products and inspect releases. Installation begins in step 2.
 
-```text
-> vapor --version
-0.0.0-alpha
+```sh
+vapor
+vapor search editor
+vapor info nfty
+vapor info vaporsoft/nfty@2.13.0 --json
+vapor --offline
 ```
+
+The first ordinary run fetches the catalog. Later runs check for changes and
+can use the saved copy if the network fails. `--offline` uses a saved or local
+catalog and exits with 6 if none is available. `--json` writes one object to
+standard output. Warnings, skipped files and the age of a saved copy go to
+standard error.
+
+Set `VAPOR_CATALOG` to a folder containing `catalog.json` and `packages/`, or
+to an HTTPS address for a `.tar.gz` archive. `VAPOR_HOME` changes where vapor
+saves its cache. `NO_COLOR` turns off colour.
 
 ## Where to read
 

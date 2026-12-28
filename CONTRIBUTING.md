@@ -45,6 +45,19 @@ After adding or changing a package, commit the `packages.lock.json` files that `
 - **Code written by an agent is merged only through a pull request that the owner has reviewed,** apart from small inline fixes. A pull request is merged once CI passes, and the owner merges it.
 - CI itself needs no approval.
 
+## macOS checks on pull requests
+
+GitHub starts one macOS attempt when a pull request opens. The required `ci`
+check covers Windows and Linux. If macOS is still queued with no runner when
+`ci` passes, or GitHub cancels the job before assigning a runner, the macOS
+review requirement is satisfied. Report the run as untested and leave its
+status visible. Do not wait for a machine or retry for lack of one.
+
+If a runner starts, check the result. A failed build or test blocks the merge
+until the problem is fixed and verified. Check the latest result before merging.
+A further manual attempt requires the owner's request. The owner reviews and
+merges the pull request. A release still needs all six native builds and tests.
+
 ## Versions
 
 - [Semantic Versioning 2.0.0](https://semver.org), strictly. The version is `<Version>` in `Directory.Build.props`, and a test checks it.

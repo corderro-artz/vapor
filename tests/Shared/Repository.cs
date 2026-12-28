@@ -10,7 +10,9 @@ internal static class Repository
         .GetCustomAttributes<AssemblyMetadataAttribute>()
         .Single(data => data.Key == "RepositoryRoot").Value!;
 
-    public static string Read(string path) => File.ReadAllText(Path.Combine(s_root, path));
+    public static string PathOf(string path) => Path.Combine(s_root, path);
+
+    public static string Read(string path) => File.ReadAllText(PathOf(path));
 
     /// <summary>The names of what a project refers to: other projects, or packages.</summary>
     public static IEnumerable<string> References(string project, string kind) =>

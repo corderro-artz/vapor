@@ -6,6 +6,7 @@
     <Project Path="src/Vapor.Launcher/Vapor.Launcher.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Vapor.Cli.Tests/Vapor.Cli.Tests.csproj" />
     <Project Path="tests/Vapor.Core.Tests/Vapor.Core.Tests.csproj" />
     <Project Path="tests/Vapor.Machine.Tests/Vapor.Machine.Tests.csproj" />
     <Project Path="tests/Vapor.EndToEnd/Vapor.EndToEnd.csproj" />

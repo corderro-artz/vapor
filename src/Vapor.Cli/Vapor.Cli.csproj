@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vapor.Machine/Vapor.Machine.csproj" />
+    <InternalsVisibleTo Include="Vapor.Cli.Tests" />
+    <PackageReference Include="Spectre.Console" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 </Project>

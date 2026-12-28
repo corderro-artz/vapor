@@ -4,7 +4,7 @@ December 27 and 28, 2026. This is the design that vapor is built from. When the 
 
 Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-structure), [themes](#themes), [catalog format 1](#catalog-format-1), [checks and sources](#checks-and-sources).
 
-`vapor` is one small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list. This document settles its commands, its behaviour and how the code is built. Step 0 of the build order, the empty shell, is the only part that exists yet.
+`vapor` is one small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list. This document settles its commands, its behaviour and how the code is built. The current implementation is in [the handoff](handoff.md).
 
 ## The plan
 
@@ -884,7 +884,13 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 
 **On every pull request:** format check, build, all tests on Windows and Linux, then the AOT file on each with the end-to-end tests. The build fails if the file grows past 15 MB. One job called `ci` waits for all of them, so the branch rule needs one name.
 
-**On macOS, after a merge:** the same in its own workflow, `macos.yml`, which can also be started by hand on any branch. GitHub is often short of Macs and gives up after 15 minutes, so a pull request never waits for one. A run that got no Mac never counts as passed.
+**On macOS:** `macos.yml` makes one attempt when the pull request opens.
+After Windows and Linux pass, a queued job with no runner or a cancellation
+before runner assignment satisfies the review requirement. Report macOS as
+untested and proceed to review without waiting or retrying. If a runner starts,
+check its result before merging. A failed build or test blocks the merge until
+fixed and verified. Only the owner can request a further run. Releases still
+require all six builds and tests.
 
 **The six files:** `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. GitHub has [free Arm machines for public repositories](https://github.blog/changelog/2025-08-07-arm64-hosted-runners-for-public-repositories-are-now-generally-available/), so each is built and tested on its own kind. The Linux files are built on Ubuntu 22.04. Ubuntu supports it until April 2027, so before then the build needs a newer base or a container.
 
