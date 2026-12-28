@@ -61,7 +61,7 @@ Each step is one pull request, or a few, that you can try before the next begins
 
 | Step | What is in it | You can then |
 | --- | --- | --- |
-| 0. The empty shell | Repository, protections, projects, analyzers, tests and CI on the three systems. `vapor --version` builds as one native file on each | See every check run green before there is code to argue about |
+| 0. The empty shell | Repository, protections, projects, analyzers, tests and CI on Windows and Linux, with macOS in its own workflow. `vapor --version` builds as one native file on each | See every check run green before there is code to argue about |
 | 1. Read the catalog | Reading, checking and choosing versions. `vapor`, `search`, `info`, `--json`. The shared test files, which are first added to the catalog repository in a pull request of their own | Browse the six products |
 | 2. Install an app | Download, unpack, record, commands, shortcuts. `install` and `list` | Install nfty on Windows and Linux, and crispr on Windows |
 | 3. Change and undo | `upgrade`, `rollback`, `remove`, kept folders, recovery after a stop at any point | Upgrade nfty and go back without losing settings |
@@ -882,7 +882,9 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 
 ### CI and releases
 
-**On every pull request:** format check, build, all tests on Windows, Linux and macOS, then the AOT file on each with the end-to-end tests. The build fails if the file grows past 15 MB. One job called `ci` waits for all of them, so the branch rule needs one name.
+**On every pull request:** format check, build, all tests on Windows and Linux, then the AOT file on each with the end-to-end tests. The build fails if the file grows past 15 MB. One job called `ci` waits for all of them, so the branch rule needs one name.
+
+**On macOS, after a merge:** the same in its own workflow, `macos.yml`, which can also be started by hand on any branch. GitHub is often short of Macs and gives up after 15 minutes, so a pull request never waits for one. A run that got no Mac never counts as passed.
 
 **The six files:** `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. GitHub has [free Arm machines for public repositories](https://github.blog/changelog/2025-08-07-arm64-hosted-runners-for-public-repositories-are-now-generally-available/), so each is built and tested on its own kind. The Linux files are built on Ubuntu 22.04. Ubuntu supports it until April 2027, so before then the build needs a newer base or a container.
 
@@ -893,7 +895,7 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 **A release,** started by hand as for the design system:
 
 1. Check that the version is strict SemVer, is newer, and has its changelog lines.
-2. Build and test the six files, and write `SHA256SUMS`.
+2. Build and test the six files, and write `SHA256SUMS`. Two of them need a Mac. If GitHub has none, run those jobs again: the release waits for all six.
 3. Push the tag `v<version>` on main, then make the GitHub release as a draft, add every file, and publish it. A version with a suffix is a prerelease.
 4. Add GitHub's [signed statement of where each file was built](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). It works on the free plan because the repository is public. With immutable releases on, nobody can swap a file later, and [anyone can check that](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity).
 5. The catalog picks the release up like any other product's, and the install scripts get the new version and hashes.
@@ -1257,8 +1259,9 @@ The real files of nfty, crispr and the themes pass the archive rules: no links, 
 
 ### Not verified
 
-- **On Windows and macOS only the empty shell ran,** on GitHub's machines. Still to try are the launcher and Ctrl+C, junctions, the PATH message, shortcuts with an application id, and pins.
-- **Only the empty shell was built with .NET 11,** on all three systems. The two C# 15 features this design leans on, `closed` types and unions, compile and work there in small tests. The other examples were not compiled. The trials in this document were made with .NET 10.
+- **On macOS nothing ran yet.** GitHub had no Mac free for the first tries.
+- **On Windows only the empty shell ran,** on GitHub's machines. Still to try are the launcher and Ctrl+C, junctions, the PATH message, shortcuts with an application id, and pins.
+- **Only the empty shell was built with .NET 11,** on Windows and Linux. The two C# 15 features this design leans on, `closed` types and unions, compile and work there in small tests. The other examples were not compiled. The trials in this document were made with .NET 10.
 - **VS Code itself was not run.** Its extension commands were, on Linux, in the server build that code-server packages. The desktop `code` on each system, `code.cmd` on Windows, WSL and whether a theme shows at once are still to try. The npm line was run with another small package, and the `dotnet` line too.
 - **Zed was not run.** Its folders and its watching of them come from its documentation and source, partly from an older copy. The Zed documentation itself only promises a new theme after the next start.
 - **The later programs** for themes were only read about, apart from the shape of Windows Terminal's file.

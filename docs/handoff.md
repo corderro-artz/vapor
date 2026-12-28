@@ -20,7 +20,7 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 ## What is done
 
-**Step 0, the empty shell.** Four projects and three test projects on .NET 11. `vapor --version` is one native file of about 3 MB. CI builds and tests it on Windows, Linux and macOS, checks the format, and proves that `Vapor.Core` can't read the disk. There is no feature yet.
+**Step 0, the empty shell.** Four projects and three test projects on .NET 11. `vapor --version` is one native file of about 3 MB. CI builds and tests it on Windows and Linux, checks the format, and proves that `Vapor.Core` can't read the disk. There is no feature yet.
 
 ## Settled, so don't reopen it
 
@@ -115,7 +115,9 @@ Check again afterwards. It counts as on when GitHub says so, not when the comman
 
 ## The steps
 
-Each step is a branch and a pull request, or a few. A step is finished when what the table says works, its tests are in the solution, CI is green on the three systems, the version and `CHANGELOG.md` are raised, and this page says so.
+Each step is a branch and a pull request, or a few. A step is finished when what the table says works, its tests are in the solution, CI is green on Windows and Linux, the version and `CHANGELOG.md` are raised, and this page says so.
+
+Don't wait for a Mac. `macos.yml` runs by itself after a merge to main, and can be started by hand on any branch. GitHub is often short of Macs, and such a run ends as cancelled. That says nothing about the code: note it as not tried on macOS and go on. A test that did run on a Mac and failed is a real fault.
 
 | Step | Version | Finished means |
 | --- | --- | --- |
@@ -165,11 +167,11 @@ The tests of a pull request never need the real catalog: they set `VAPOR_CATALOG
 CI runs on GitHub's machines. Nobody has seen vapor on a real desktop.
 
 - **Windows:** the launcher and Ctrl+C, junctions, the PATH message, shortcuts and taskbar pins, SmartScreen, antivirus.
-- **macOS:** anything but the empty shell.
+- **macOS:** anything. GitHub had no Mac free for the empty shell either, so look at the first run of `macos.yml` after the merge.
 - **VS Code:** its extension commands were tried on Linux in a server build. The desktop program on any system was not.
 - **Zed:** nothing. What the design says comes from its documentation and source.
 - **Kata in a real browser,** on any system.
-- **Arm and Intel Mac files:** CI builds only `win-x64`, `linux-x64` and `osx-arm64` until the release workflow exists.
+- **Arm and Intel Mac files:** CI builds only `win-x64` and `linux-x64`, and the macOS workflow `osx-arm64`, until the release workflow exists.
 
 ## Open
 

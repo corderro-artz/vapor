@@ -1,0 +1,46 @@
+# The tests on a Mac, apart from CI on purpose. GitHub is often short of Macs: a job then waits up to
+# 15 minutes for one and is cancelled, and `timeout-minutes` does not count that wait. So a pull
+# request never waits for this. It runs after a merge to main, or by hand on any branch.
+# A run that never got a Mac shows as cancelled or failed, never as passed: run it again.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the newest commit of a branch matters here.
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Vapor.slnx
+      - name: Build
+        run: dotnet build Vapor.slnx -c Release --no-restore
+      - name: Build the native file
+        run: dotnet publish src/Vapor.Cli -c Release -r osx-arm64 -o artifacts/native
+      - name: Check its size
+        run: |
+          size=$(wc -c < artifacts/native/vapor)
+          echo "$((size / 1024)) KB" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt $((15 * 1024 * 1024)) ]; then echo "::error::The file is larger than 15 MB"; exit 1; fi
+      - name: Test
+        run: dotnet test --solution Vapor.slnx -c Release --no-build
+        env:
+          VAPOR_EXE: ${{ github.workspace }}/artifacts/native/vapor
