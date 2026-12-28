@@ -1,43 +1,92 @@
+[![Vaporsoft](https://raw.githubusercontent.com/corderro-artz/corderro-artz.github.io/main/public/brand/vaporsoft/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
+
 # vapor
 
-A small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list: apps, themes, web apps and libraries.
+**One small program that installs what you choose.**
 
-Version `0.3.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog), installs apps from it, upgrades them, rolls them back and removes them.
-Installing vapor itself comes next, and themes, web apps and libraries after that.
+vapor installs, upgrades, rolls back and removes apps on Windows, Linux and macOS. It reads them from the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog), or from a catalog of your own.
 
-```sh
-vapor
-vapor search editor
-vapor info nfty
-vapor info vaporsoft/nfty@2.13.0 --json
-vapor install nfty
-vapor list
-vapor upgrade
-vapor rollback nfty
-vapor remove nfty
-vapor --offline
+[![CI](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/corderro-artz/vapor)](LICENSE)
+[![.NET 11](https://img.shields.io/badge/.NET-11.0-512bd4)](https://dotnet.microsoft.com/download/dotnet/11.0)
+[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](#quick-start)
+
+> **Early version.** `0.3.0-alpha` has no released downloads yet, so you build it from source. It installs apps only. Themes, web apps and libraries are not there yet.
+
+## Quick start
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a C compiler: the "Desktop development with C++" part of Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, or the Xcode command line tools on macOS.
+
+**Windows**
+
+```powershell
+dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
+dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
+.\artifacts\native\vapor.exe install nfty
 ```
 
-The first ordinary run fetches the catalog. Later runs check for changes and
-can use the saved copy if the network fails. `--offline` uses a saved or local
-catalog and exits with 6 if none is available. `--json` writes one object to
-standard output. Warnings, skipped files and the age of a saved copy go to
-standard error.
+**Linux**
 
-Set `VAPOR_CATALOG` to a folder containing `catalog.json` and `packages/`, or
-to an HTTPS address for a `.tar.gz` archive. `VAPOR_HOME` changes where vapor
-keeps everything: apps, commands, shortcuts, cache and logs. `NO_COLOR` turns off colour.
+```sh
+dotnet publish src/Vapor.Cli -c Release -r linux-x64 -o artifacts/native
+./artifacts/native/vapor install nfty
+```
 
-## Where to read
+On macOS, use `-r osx-arm64` or `-r osx-x64`.
 
-| Page | What it is |
+## Commands
+
+| Command | What it does |
 | --- | --- |
-| [docs/handoff.md](docs/handoff.md) | Start here to build the next step |
-| [docs/design.md](docs/design.md) | The design: every command, how the code is built, and why |
-| [docs/decisions.md](docs/decisions.md) | What was decided since |
-| [docs/catalog/SPEC.md](docs/catalog/SPEC.md) | The files that say what vapor can install, copied from the [catalog](https://github.com/vaporsoft-dev/vapor-catalog) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to build and test, and the rules for code, commits and versions |
+| `vapor` | Show what the catalog offers |
+| `vapor search editor` | Find a product |
+| `vapor info nfty` | Show details and the newest versions |
+| `vapor install nfty` | Install the newest version |
+| `vapor install nfty@2.13.0` | Install or change to one version |
+| `vapor upgrade` | Upgrade everything, or only what you name |
+| `vapor rollback nfty` | Go back to the version you had before |
+| `vapor remove nfty` | Remove it and keep your settings |
+| `vapor remove nfty --purge` | Remove it and your settings |
+| `vapor list` | Show what is installed, and what has news |
 
-## License
+`--dry-run` shows what `install`, `upgrade` and `remove` would do. `--offline` uses only what is on your computer. `--json` writes one object for scripts. `vapor <command> --help` lists the rest.
 
-[MIT](LICENSE)
+## What you get
+
+- **Checked downloads.** Every file has to match the size and SHA-256 in the catalog.
+- **No half installs.** If a run is stopped, the next one leaves you on the old version or the new one.
+- **A way back.** A rollback needs no download.
+- **Your settings stay.** Upgrades and removals keep the folders a product names for them.
+- **Your commands stay yours.** vapor asks before it shadows a command that another program has.
+
+## Where things go
+
+| | Apps and settings | Commands |
+| --- | --- | --- |
+| Windows | `%LOCALAPPDATA%\vapor` | `%LOCALAPPDATA%\vapor\bin` |
+| Linux | `~/.local/share/vapor` | `~/.local/bin` |
+| macOS | `~/Library/Application Support/vapor` | `~/.local/bin` |
+
+vapor does not add the command folder to your `PATH` yet.
+
+| Variable | What it changes |
+| --- | --- |
+| `VAPOR_HOME` | One folder for everything vapor keeps |
+| `VAPOR_CATALOG` | Another catalog: a folder, or the HTTPS address of a `.tar.gz` archive |
+| `NO_COLOR` | Turns off colour |
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Design](docs/design.md) | Every command, how the code is built, and why |
+| [Catalog format](https://github.com/vaporsoft-dev/vapor-catalog/blob/main/SPEC.md) | How to describe a product |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test and submit a change, and [issues](https://github.com/corderro-artz/vapor/issues) to report a problem.
+
+---
+
+Copyright © 2026 [Corderro Artz](https://github.com/corderro-artz) / [Vaporsoft](https://www.vaporsoft.dev). [MIT License](LICENSE).
