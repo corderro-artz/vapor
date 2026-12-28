@@ -67,7 +67,7 @@ After adding or changing a package, commit the `packages.lock.json` files that `
 - **main-history:** nobody can force-push or delete main.
 - **main-pull-request:** main changes only through a pull request whose `ci` check passed, with no approval needed. The repository's admin may skip this for a small fix.
 - **version-tags-kept:** a tag that starts with `v` can be made, but nobody can change or delete it.
-- **version-tags-only:** a tag whose name doesn't have the shape of a version can't be made. GitHub only matches the shape, so `version-tag.yml` checks the rest.
+- **version-tags-only:** a tag whose name isn't a version can't be made. The file lists every form a version can have, up to `v99.999.999` with labels up to `.99`. `version-tag.yml` checks that the tag is this project's version.
 
 Releases are immutable as well, so a published one can't be changed.
 

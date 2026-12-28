@@ -52,8 +52,8 @@ Every Vaporsoft repository has the same protections, and they come before any ot
 **On tags**
 
 3. A tag that starts with `v` can be created, but nobody can change or delete it. That includes the owner.
-4. A tag whose name isn't a valid version can't be created. A valid one is `v<major>.<minor>.<patch>`, and may end in `-alpha`, `-beta` or `-rc`, with a number to repeat it: `v1.2.0-beta.2`.
-5. GitHub only matches the shape of a name, so CI checks strict Semantic Versioning as well. A test checks the version in the project, and `version-tag.yml` checks that a tag is that version, on a commit of main. A release is only made from a tag that passed. The release workflow of step 4 has to check this before it does anything else, and stop if it is wrong.
+4. A tag whose name isn't a valid version can't be created. A valid one is `v<major>.<minor>.<patch>`, and may end in `-alpha`, `-beta` or `-rc`, with a number to repeat it: `v1.2.0-beta.2`. GitHub's patterns can't say "any number", so the file lists every form, up to `v99.999.999` with labels up to `.99`.
+5. CI checks strict Semantic Versioning as well, because GitHub can't know which version the project has. A test checks the version in the project, and `version-tag.yml` checks that a tag is that version, on a commit of main. A release is only made from a tag that passed. The release workflow of step 4 has to check this before it does anything else, and stop if it is wrong.
 
 **On releases**
 
@@ -76,7 +76,22 @@ The first line has to show these four, all `active`:
 | `Protect version tags` | 3 | `version-tags-kept.json` |
 | `Version tags only` | 4 | `version-tags-only.json` |
 
-The second has to show `deletion`, `non_fast_forward`, `pull_request` and `required_status_checks`, and the third `true`. To compare one with its file, read it with `gh api repos/corderro-artz/vapor/rulesets/<id>`.
+The second has to show `deletion`, `non_fast_forward`, `pull_request` and `required_status_checks`, and the third `true`. They have been on since December 28, 2026, so this should only confirm them.
+
+A rule can be on and still be an older one, so check the tag names too:
+
+```sh
+id=$(gh api repos/corderro-artz/vapor/rulesets --jq '.[] | select(.name == "Version tags only") | .id')
+gh api repos/corderro-artz/vapor/rulesets/$id --jq '.conditions.ref_name.exclude | length'
+```
+
+This has to show 180. If it shows 8, the rule still has the first patterns, which let `v1.2.3.4` and `v01.2.3` through and refuse `v1.2.100`. Replace it with the file, and check again:
+
+```sh
+gh api -X PUT repos/corderro-artz/vapor/rulesets/$id --input .github/rulesets/version-tags-only.json
+```
+
+Never try a rule out by pushing a tag: one that gets through can't be deleted.
 
 Then do the same for the catalog, with `vaporsoft-dev/vapor-catalog` in place of `corderro-artz/vapor`. Its files are in its own `.github/rulesets/`.
 

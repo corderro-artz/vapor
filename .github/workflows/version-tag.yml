@@ -1,5 +1,5 @@
 # A tag is v and the version in Directory.Build.props, on a commit of main.
-# GitHub only matches the shape of a tag's name, so this checks the rest.
+# GitHub refuses a name that isn't a version, so this checks which version it is.
 name: Version tag
 
 on:
