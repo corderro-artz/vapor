@@ -14,6 +14,8 @@ internal sealed class Place(string root, Wanted wanted, Limits limits, IProgress
 
     internal IReadOnlySet<string> Files => _files;
 
+    internal static ProblemException TooMany() => Refuse("The archive", "has more entries than is allowed");
+
     internal static ProblemException Refuse(string name, string reason) =>
         new(Problem.BadArchive with { Detail = $"{SafeText.Display(name)} {reason}." });
 
@@ -60,7 +62,7 @@ internal sealed class Place(string root, Wanted wanted, Limits limits, IProgress
     private string Check(string name)
     {
         stop.ThrowIfCancellationRequested();
-        if (++_entries > limits.Entries) throw Refuse("The archive", "has more entries than is allowed");
+        if (++_entries > limits.Entries) throw TooMany();
         return SafePath.InArchive(name)?.ToString() ?? throw Refuse(name, "isn't a safe path");
     }
 

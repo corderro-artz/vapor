@@ -149,6 +149,15 @@ public sealed class UnpackTests : UnpackCase
         Assert.Equal("bad-archive", Refused(archive, new(Entries: 2)).Code);
     }
 
+    /// <summary>A zip says how many there are, so not one folder has to be made to find out.</summary>
+    [Fact]
+    public void CountsAZipBeforeWriting()
+    {
+        var archive = Zip(new("a"), new("b/", "", TarEntryType.Directory), new("c"));
+        Assert.Equal("bad-archive", Refused(archive, new(Entries: 2)).Code);
+        Assert.Empty(Directory.GetFileSystemEntries(Target));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

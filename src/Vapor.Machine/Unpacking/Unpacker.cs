@@ -31,7 +31,7 @@ public static class Unpacker
         try
         {
             using var stream = File.OpenRead(archive);
-            if (IsZip(stream)) Zip(stream, place);
+            if (IsZip(stream)) Zip(stream, place, limits);
             else Tar(stream, place, limits);
         }
         // The hash was right, so a file that can't be read to its end was made that way.
@@ -50,9 +50,11 @@ public static class Unpacker
         return start is [(byte)'P', (byte)'K'];
     }
 
-    private static void Zip(FileStream stream, Place place)
+    private static void Zip(FileStream stream, Place place, Limits limits)
     {
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
+        // The list is at the end of the file, so the count is known before anything is written.
+        if (zip.Entries.Count > limits.Entries) throw Place.TooMany();
         foreach (var entry in zip.Entries)
         {
             var name = entry.FullName;
