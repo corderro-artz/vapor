@@ -1,12 +1,11 @@
-# The tests on a Mac, apart from CI on purpose. GitHub is often short of Macs: a job then waits up to
-# 15 minutes for one and is cancelled, and `timeout-minutes` does not count that wait. So a pull
-# request never waits for this. It runs after a merge to main, or by hand on any branch.
-# A run that never got a Mac shows as cancelled or failed, never as passed: run it again.
+# One automatic attempt per pull request. A queue with no assigned runner
+# satisfies the review rule. Keep the actual run status visible. A failure
+# after a runner starts blocks the merge. Only the owner can request another run.
 name: macOS
 
 on:
-  push:
-    branches: [main]
+  pull_request:
+    types: [opened]
   workflow_dispatch:
 
 permissions:

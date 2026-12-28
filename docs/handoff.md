@@ -125,7 +125,15 @@ Check again afterwards. It counts as on when GitHub says so, not when the comman
 
 Each step is a branch and a pull request, or a few. A step is finished when what the table says works, its tests are in the solution, CI is green on Windows and Linux, the version and `CHANGELOG.md` are raised, and this page says so.
 
-Don't wait for a Mac. `macos.yml` runs by itself after a merge to main, and can be started by hand on any branch. GitHub is often short of Macs, and such a run ends as cancelled. That says nothing about the code: note it as not tried on macOS and go on. A test that did run on a Mac and failed is a real fault.
+**One macOS attempt per pull request.** `macos.yml` runs when the pull request
+opens. Once Windows, Linux and `ci` pass, a macOS job queued without a runner
+or cancelled before assignment satisfies the review rule. Record macOS as
+untested, leave the job status visible and proceed to the owner's review.
+Do not wait or retry for lack of a runner. If a runner starts, check the
+result. A build or test failure blocks the merge until fixed and verified.
+Check the latest run before merging. Start another run only at the owner's
+request. This rule applies to pull requests only. All six release builds
+still have to pass.
 
 | Step | Version | Finished means |
 | --- | --- | --- |
@@ -177,7 +185,7 @@ the saved copy and the offline miss. The Linux build was also tried in Ubuntu
 under WSL with the .NET runtime. The following checks are still open.
 
 - **Windows:** the launcher and Ctrl+C, junctions, the PATH message, shortcuts and taskbar pins, SmartScreen, antivirus.
-- **macOS:** a real desktop. Check the separate `macos.yml` run for the build and tests.
+- **macOS:** a real desktop. The Step 1 run was queued without a runner at review time. Check the latest result before merging.
 - **VS Code:** its extension commands were tried on Linux in a server build. The desktop program on any system was not.
 - **Zed:** nothing. What the design says comes from its documentation and source.
 - **Kata in a real browser,** on any system.
