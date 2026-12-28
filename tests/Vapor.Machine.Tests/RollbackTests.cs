@@ -26,6 +26,7 @@ public sealed class RollbackTests : ChangeCase
     [InlineData("lock", "2.0.0", "1.0.0")]
     [InlineData("record", "1.0.0", "2.0.0")]
     [InlineData("commands", "1.0.0", "2.0.0")]
+    [InlineData("shortcuts", "1.0.0", "2.0.0")]
     public async Task ARollbackThatStopsEndsInOneOfTheTwo(string step, string version, string before)
     {
         var (_, two) = await Installed();
