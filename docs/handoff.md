@@ -60,12 +60,28 @@ Steps 5 to 8 can change places. Ask the owner which comes first.
 
 1. **In the catalog repository,** on a branch of its own: add `tests/contract/`, with one small catalog that is good and one folder for each way a file can be wrong. A list beside them says which file is refused and why. Make the catalog's own tests use it. That is a pull request there.
 2. **Here:** copy `tests/contract/` to the same place, with the commit it came from.
-3. **`Core/Versions`:** `SemVersion` with its order, and the choice of version from "Which version people get". The numbers can be longer than a `long`.
-4. **`Core/Catalog`:** JSON types that mirror the files, read with a source generator in strict mode, then turned into the checked types. Read `format` first, on its own.
+3. **`Core/Versions`:** `SemVersion` with its order, and the choice of version from "Which version people get". The numbers can be longer than a `long`, and `default(SemVersion)` must not pass for a version.
+4. **`Core/Catalog`:** JSON types that mirror the files, read with a source generator in strict mode, then turned into the checked types. Read `format` first, on its own. Follow the schemas, but .NET reads their patterns differently: `$` also matches before a last line end, so use `\z`.
 5. **`Core/Safety`:** the text rules for anything that is printed.
 6. **`Machine/Sources`:** fetch the archive, keep it with its `ETag`, read it within the limits, and read `VAPOR_CATALOG`.
-7. **`Cli`:** `vapor`, `search`, `info`, the look from "How it looks", `--json`, `--offline`. Add Spectre.Console here.
-8. Delete `LanguageTests.cs` once the real types use `closed` and unions.
+7. **`Cli`:** `vapor`, `search`, `info`, the look from "How it looks", `--json`, `--offline`. Add Spectre.Console here, and a `Vapor.Cli.Tests` project for the screens. `ShellTests` expects the text of the empty shell, so change it to run against the good catalog of `tests/contract`.
+8. Delete `LanguageTests.cs` once the real types use `closed` and unions, and bring the README up to date.
+
+Small choices for step 1, already made:
+
+- **Order:** products by kind as in "How it looks", then by id.
+- **Not known yet:** what is installed, which theme programs are here and what a browser has. Leave these out, and `installed` is `null`, until the step that brings them.
+- **The last line of the first screen** names only commands that exist.
+- **A file that is left out** is named on standard error with the reason, and the code stays 0. A `catalog.json` that can't be used is code 1.
+- **`--offline` without a saved catalog** is code 6.
+- **`info`** shows the five newest versions. It answers with 0 for a product with nothing for this system, and for a pulled version, with the reason.
+- **The saved catalog** is one file for each address, written beside and renamed, without the lock. Its age counts from the last time it was checked.
+- **A theme program that vapor doesn't know** is skipped, though the schema refuses it. The list in `tests/contract` needs an answer for each reader.
+- **What is inside a `.vsix` or a Zed file** is checked in step 5.
+- **Error codes** such as `hash-mismatch` stay for good once released. Keep them in one list in `Core/Problem.cs` and show the new ones in the pull request.
+- **Polly.Core** can wait for step 2. A catalog is asked for once, and the saved copy is there if that fails.
+
+Start from main once the pull request of step 0 is merged, or from its branch before that.
 
 Until the catalog is public, set `VAPOR_CATALOG` to a folder with a copy of it. The nightly test against the real catalog has to wait for that too.
 

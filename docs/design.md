@@ -122,7 +122,7 @@ Eleven commands, the words people already know from winget, apt and Homebrew, an
 | `vapor source list`, `add`, `remove` | Manages catalogs from other people | You asked to be able to list more |
 | `vapor setup` | Puts vapor itself in place, and repairs it | One command for the first install, a broken PATH and leftovers |
 
-`update` also works for `upgrade`, and `uninstall` for `remove`. There are no other second names. A typing mistake gets the nearest command as a suggestion.
+`update` also works for `upgrade`, `uninstall` for `remove`, and `vapor help` for `vapor --help`. There are no other second names. A typing mistake gets the nearest command as a suggestion.
 
 #### Next to the tools people know
 
@@ -218,6 +218,8 @@ For a theme, a result also has `in`, with one line for each copy of a program. `
   ] }
 ```
 
+`vapor`, `search` and `info` do nothing to a product, so their results have no `action`. Each has `source` and the product's fields as the catalog has them, then `newest` and `installed`, which are versions or `null`. `info` adds `versions`, each with the fields of its file.
+
 New fields may appear without notice. A field that goes away or changes meaning raises `format`. Error codes such as `hash-mismatch` never change their meaning, so scripts can rely on them. The words in `message` can.
 
 ### Command by command
@@ -235,7 +237,7 @@ It changes nothing. Without a network it shows the last catalog it read and says
 #### vapor search
 
 ```text
-vapor search <text> [--json]
+vapor search <text> [--json] [--offline]
 ```
 
 Looks for the text in ids, names and summaries, in any capitals, across every catalog. Products from other catalogs show as `source/product`. Finding nothing is code 3.
@@ -243,10 +245,10 @@ Looks for the text in ids, names and summaries, in any capitals, across every ca
 #### vapor info
 
 ```text
-vapor info <product>[@version] [--json]
+vapor info <product>[@version] [--json] [--offline]
 ```
 
-Shows the summary, publisher, licence and links, the newest versions, and any pulled version with its reason. For an app it also shows the download's address, size and hash, the commands and shortcuts it adds, and the folders it keeps. For a library it lists the packages. For a theme it lists the programs it is for and which of them you have. `--json` gives the catalog's own fields.
+Shows the summary, publisher, licence and links, the newest versions, and any pulled version with its reason. For an app it also shows the download's address, size and hash, the commands and shortcuts it adds, and the folders it keeps. For a library it lists the packages. For a theme it lists the programs it is for and which of them you have. `--json` gives the catalog's own fields, inside the shape that every command has.
 
 #### vapor install
 
@@ -630,7 +632,7 @@ src/
     Composition.cs
   Vapor.Launcher/
 tests/
-  Vapor.Core.Tests/  Vapor.Machine.Tests/  Vapor.EndToEnd/
+  Vapor.Core.Tests/  Vapor.Machine.Tests/  Vapor.Cli.Tests/  Vapor.EndToEnd/
 ```
 
 **How it stays this way:**
@@ -843,7 +845,7 @@ The trial was one small program with all three libraries, strict JSON reading, z
 
 ### Logging
 
-Each run that changes something writes one small text file: the command, the version, the plan, each step with its time, every address and hash, and the full error if there is one. The newest 20 are kept. It holds no contents of files and nothing leaves the computer. `--verbose` shows the same on screen.
+Each run that changes something, or that hits a bug, writes one small text file: the command, the version, the plan, each step with its time, every address and hash, and the full error if there is one. The newest 20 are kept. It holds no contents of files and nothing leaves the computer. `--verbose` shows the same on screen.
 
 It is one class of about 60 lines. Microsoft's logging library is built for services that send logs to several places, and it has no file output of its own.
 
@@ -858,7 +860,7 @@ It is one class of about 60 lines. Microsoft's logging library is built for serv
 | **Doing** (`Vapor.Machine.Tests`) | Downloads, unpacking, records, links, the lock | Real temporary folders and a pretend server. Hostile archives are made by the test: `..`, links, a bomb, doubled names |
 | **Themes** (the same project) | Every program keeps the contract | One shared test for all targets, on a temporary folder and with a stand-in for `code` |
 | **Stopping at the worst moment** (the same project) | Recovery | The install is stopped after every step in turn. The next run must always end in the old or the new version |
-| **Screens** (`Vapor.EndToEnd`) | What people see | Text pictures of each screen, compared by [Verify](https://www.nuget.org/packages/Verify.XunitV3), with and without colour |
+| **Screens** (`Vapor.Cli.Tests`, from step 1) | What people see | Text pictures of each screen on a pretend terminal, compared by [Verify](https://www.nuget.org/packages/Verify.XunitV3), with and without colour |
 | **The real program** (`Vapor.EndToEnd`) | The AOT file, as people get it | Install, upgrade, rollback and removal on Windows, Linux and macOS, from a local https server that `VAPOR_CATALOG` points at. Its certificate is made for the run, and CI trusts it on that machine first. On your own computer these tests are skipped unless you do the same |
 | **The real world** (every night) | That today's products install | nfty and crispr from their releases, and the themes in a real VS Code on all three systems. It warns, and doesn't block a merge |
 
@@ -1110,7 +1112,7 @@ packages/
 schema/                         what each file may hold
 ```
 
-Every file is JSON in UTF-8 and starts with `$schema` and `format`, which is `1`. Comments, trailing commas and a name that is there twice are not allowed.
+Every file is JSON in UTF-8 and has `format`, which is `1`. In Vaporsoft's catalog each also starts with `$schema`, which is there for editors and which vapor ignores. Comments, trailing commas and a name that is there twice are not allowed.
 
 #### catalog.json
 
