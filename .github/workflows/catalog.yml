@@ -56,5 +56,5 @@ jobs:
       - name: Build the launcher
         if: matrix.system == 'Windows'
         run: dotnet publish src/Vapor.Launcher -c Release -r ${{ matrix.target }} -o artifacts/native
-      - name: Install the real products
+      - name: Install and remove the real products
         run: bash .github/scripts/install-real-products.sh "$PWD/artifacts/native/${{ matrix.exe }}"

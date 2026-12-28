@@ -68,7 +68,7 @@ jobs:
         run: dotnet test --solution Vapor.slnx -c Release --no-build
         env:
           VAPOR_EXE: ${{ github.workspace }}/artifacts/native/${{ matrix.exe }}
-      - name: Install the real products
+      - name: Install and remove the real products
         run: bash .github/scripts/install-real-products.sh "$PWD/artifacts/native/${{ matrix.exe }}"
 
   # The one check that main requires. It waits for all the others.

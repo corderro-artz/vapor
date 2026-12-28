@@ -24,7 +24,7 @@ $env:VAPOR_EXE = "$PWD\artifacts\native\vapor.exe"
 dotnet test --solution Vapor.slnx
 ```
 
-The tests that download need a server whose certificate the machine trusts, so they run only in CI and are skipped elsewhere. CI also installs the real products with `.github/scripts/install-real-products.sh`, the same steps on Windows and Linux. Add real software there and nowhere else: no Docker, sandboxes or tests on the owner's PC unless they ask.
+The tests that download need a server whose certificate the machine trusts, so they run only in CI and are skipped elsewhere. CI also installs and removes the real products with `.github/scripts/install-real-products.sh`, the same steps on Windows and Linux. Add real software there and nowhere else: no Docker, sandboxes or tests on the owner's PC unless they ask.
 
 After adding or changing a package, commit the `packages.lock.json` files that `dotnet restore` changed. CI refuses a build whose lock files are out of date. A new SDK version changes them too.
 
