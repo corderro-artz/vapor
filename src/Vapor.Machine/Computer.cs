@@ -1,0 +1,47 @@
+using Vapor.Machine.Downloads;
+using Vapor.Machine.Installed;
+using Vapor.Machine.Kinds;
+using Vapor.Machine.Systems;
+
+namespace Vapor.Machine;
+
+/// <summary>Puts the parts that work on this computer together.</summary>
+public sealed class Computer
+{
+    private readonly ISystem _system;
+    private readonly SearchPath _path;
+
+    /// <param name="folders">Where things go.</param>
+    /// <param name="launcher">The Windows launcher.</param>
+    /// <param name="path">What PATH says.</param>
+    public Computer(Folders folders, string launcher, string path)
+    {
+        Folders = folders;
+        Records = new(folders);
+        _system = ThisSystem.Find(folders, launcher);
+        _path = new(path, folders.Commands, _system.Endings);
+        Planner = new(Records, new(folders, Records, _system, _path));
+    }
+
+    public Folders Folders { get; }
+
+    public Records Records { get; }
+
+    public AppPlanner Planner { get; }
+
+    /// <summary>A terminal finds vapor's commands by their name.</summary>
+    public bool FindsCommands => _path.HasCommands;
+
+    public string CommandPath(string name) => _system.CommandPath(name);
+
+    internal Slot Command(string name) => _system.Command(name);
+
+    internal Slot Shortcut(string name) => _system.Shortcut(name);
+
+    public AppInstaller Installer(HttpClient http, TimeProvider clock, Log log, Action waiting) => Installer(http, clock, log, waiting, _ => { });
+
+    internal AppInstaller Installer(HttpClient http, TimeProvider clock, Log log, Action waiting, Action<string> reached) =>
+        new(Records, new(http, Folders.Cache, clock), Planner, new(Folders, _system, log),
+            new(Folders, Records, _system, log), stop => LockFile.TakeAsync(Folders.Lock, clock, waiting, stop), log)
+        { Reached = reached };
+}

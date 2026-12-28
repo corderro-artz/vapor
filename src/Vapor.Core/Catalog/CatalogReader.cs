@@ -75,7 +75,7 @@ public static class CatalogReader
         return versions.OrderByDescending(r => r.Version).ToArray();
     }
 
-    internal static Answer<T> ReadFile<T>(byte[] bytes, JsonTypeInfo<T> type) where T : CatalogFile
+    internal static Answer<T> ReadFile<T>(byte[] bytes, JsonTypeInfo<T> type) where T : class
     {
         try
         {

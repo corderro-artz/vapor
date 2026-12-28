@@ -1,1 +1,2 @@
 T:System.Console;Vapor.Machine never talks to the person. Report progress, and Vapor.Cli shows it.
+T:System.Diagnostics.Process;Nothing from a product may run during an install. Starting other programs belongs in Tools.

@@ -40,4 +40,21 @@ public sealed record Problem(string Code, ExitCode Exit, string Message, string?
     public static Problem MissingProgram { get; } = new("missing-program", ExitCode.Refused, "The archive doesn't have a program that the catalog names.");
     public static Problem KeptFolderInside { get; } = new("kept-folder-inside", ExitCode.Refused, "The archive has a folder that belongs to the person.");
     public static Problem Disk { get; } = new("disk", ExitCode.Failed, "A file can't be written or read.");
+    public static Problem IsLibrary { get; } = new("is-library", ExitCode.WrongUse, "A library is added to a project and not installed.");
+    public static Problem KindNotYet { get; } = new("kind-not-supported", ExitCode.WrongUse, "This vapor can't install this kind of product yet.");
+    public static Problem VersionChangeNotYet { get; } = new("version-change-not-supported", ExitCode.Failed, "Another version is installed, and this vapor can't change versions yet.");
+    public static Problem NoDownload { get; } = new("no-download", ExitCode.NotFound, "There is no version for this computer.");
+    public static Problem Pulled { get; } = new("pulled", ExitCode.Refused, "This version was pulled.");
+    public static Problem HashChanged { get; } = new("hash-changed", ExitCode.Refused, "The catalog now names another file for the version you have. A published version never changes, so be careful.");
+    public static Problem ReservedCommand { get; } = new("reserved-command", ExitCode.Refused, "Only vapor itself may have the commands vapor and vaporsoft.");
+    public static Problem CommandTaken { get; } = new("command-taken", ExitCode.NoAnswer, "Another program already has this command. --allow-clash installs it anyway.");
+    public static Problem CommandInTheWay { get; } = new("command-in-the-way", ExitCode.Failed, "A file that vapor didn't make is where the command has to go. vapor never replaces it.");
+    public static Problem NoLauncher { get; } = new("no-launcher", ExitCode.Failed, "vapor-launcher.exe has to be beside vapor.exe.");
+    public static Problem NoSpace { get; } = new("no-space", ExitCode.Failed, "There isn't enough space on the disk.");
+    public static Problem Busy { get; } = new("busy", ExitCode.Busy, "Another vapor is still working.");
+    public static Problem InUse { get; } = new("in-use", ExitCode.Busy, "A program of this product is open. Close it and try again.");
+    public static Problem Changed { get; } = new("changed", ExitCode.Busy, "Another vapor changed something in the meantime. Try again.");
+    public static Problem DamagedRecord { get; } = new("damaged-record", ExitCode.Failed, "The note of what is installed is damaged.");
+    public static Problem Unfinished { get; } = new("unfinished", ExitCode.Failed, "It is installed, but a command or shortcut could not be made. Run the same line again.");
+    public static Problem Bug { get; } = new("bug", ExitCode.Failed, "Something went wrong inside vapor.");
 }

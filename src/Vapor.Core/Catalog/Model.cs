@@ -33,8 +33,11 @@ public sealed record AppRelease(SemVersion Version, IReadOnlyDictionary<string, 
     IReadOnlyDictionary<string, SafePath> Commands, IReadOnlyDictionary<string, SafePath> Shortcuts,
     IReadOnlyList<SafePath> Keep) : Release(Version)
 {
-    public Download? For(string platform) => Downloads.GetValueOrDefault(platform)
-        ?? (platform == "win-arm64" ? Downloads.GetValueOrDefault("win-x64") : null);
+    public Download? For(string platform) => Build(platform) is { } build ? Downloads[build] : null;
+
+    /// <summary>The platform whose download this computer gets. Only Windows on Arm can take another one's.</summary>
+    public string? Build(string platform) => Downloads.ContainsKey(platform) ? platform
+        : platform == "win-arm64" && Downloads.ContainsKey("win-x64") ? "win-x64" : null;
 }
 
 public sealed record LibraryRelease(SemVersion Version, IReadOnlyList<Package> Packages) : Release(Version);

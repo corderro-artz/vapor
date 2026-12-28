@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The work on the computer: files, the network, other programs. It never talks to the person. -->
+  <PropertyGroup>
+    <!-- For the calls to Windows that .NET generates code for. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vapor.Core/Vapor.Core.csproj" />
     <PackageReference Include="Polly.Core" />

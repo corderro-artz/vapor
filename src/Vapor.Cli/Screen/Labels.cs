@@ -9,6 +9,7 @@ internal static class Labels
     {
         var product = item.Product;
         if (product.Kind == Kind.Web) return product.Pwa is null ? "Opens in your browser" : "Installs through your browser";
+        if (item.Installed is { } installed) return installed == item.Newest ? "installed" : $"{installed} installed";
         if (item.Newest is not { } newest) return Platforms(product);
         return product.Versions.First(r => r.Version == newest) switch
         {

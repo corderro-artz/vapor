@@ -1,0 +1,23 @@
+﻿■ tool was not installed
+
+  There is no version for this computer.
+
+  Nothing was changed.
+■ tool was not installed
+
+  The download isn't the file the catalog describes.
+  expected  b39b
+  received  71c0
+
+  Nothing was changed. Try again, and if it happens twice, tell the publisher:
+  https://github.com/example/tool
+■ tool was not installed
+
+  A library is added to a project and not installed.
+  vapor add tool
+
+  Nothing was changed.
+■ tool is installed, but not finished
+
+  It is installed, but a command or shortcut could not be made. Run the same line again.
+  The disk said no.

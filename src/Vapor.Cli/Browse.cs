@@ -2,47 +2,36 @@ using Spectre.Console;
 using Vapor.Cli.Commands;
 using Vapor.Cli.Screen;
 using Vapor.Core;
-using Vapor.Core.Safety;
 using Vapor.Machine.Sources;
 
 namespace Vapor.Cli;
 
 internal static class Browse
 {
-    internal static async Task<int> RunAsync(Query query, string? location, bool offline, bool json, bool verbose,
-        CancellationToken stop)
+    internal static async Task<int> RunAsync(Session session, string command, string? argument, CancellationToken stop)
     {
-        using var client = Source.CreateClient();
-        var source = new Source(client, Source.CacheFolder(), TimeProvider.System);
-        if (verbose) Console.Error.WriteLine($"Reading {SafeText.Display(location ?? Source.DefaultAddress)}");
+        var records = session.Computer.Records;
+        var query = new Query(command, argument, Session.Platform, (source, id) => records.Find(source, id)?.Product?.Current.Version);
         try
         {
-            var result = await source.ReadAsync(location, offline, stop).ConfigureAwait(false);
-            return result switch
+            return await session.CatalogAsync(Source.Glance, stop).ConfigureAwait(false) switch
             {
-                CatalogSnapshot snapshot => Show(query.Run(snapshot.Catalog), location, snapshot, json),
-                Problem problem => Show(new(query.Command, [], problem), location, null, json),
+                CatalogSnapshot snapshot => Show(session, query.Run(snapshot.Catalog), snapshot),
+                Problem problem => Show(session, new(command, [], problem), null),
             };
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {
-            return Show(new(query.Command, [], Problem.Stopped), location, null, json);
+            return Show(session, new(command, [], Problem.Stopped), null);
         }
     }
 
-    private static int Show(Result result, string? location, CatalogSnapshot? snapshot, bool json)
+    private static int Show(Session session, Result result, CatalogSnapshot? snapshot)
     {
         if (snapshot is not null) Diagnostics.Write(snapshot);
         if (result.Error is not null) Console.Error.WriteLine(result.Error.Message);
-        if (json) JsonScreen.Write(result, location, snapshot);
+        if (session.Json) JsonScreen.Write(result, session.Location, snapshot);
         else if (result.Error is null) new TextScreen(AnsiConsole.Console).Write(result);
         return (int)(result.Error?.Exit ?? ExitCode.Done);
-    }
-
-    internal static string Platform()
-    {
-        var system = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
-        var cpu = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture;
-        return system + "-" + cpu.ToString().ToLowerInvariant();
     }
 }

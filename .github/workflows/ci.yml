@@ -62,10 +62,14 @@ jobs:
           size=$(wc -c < "artifacts/native/${{ matrix.exe }}")
           echo "$((size / 1024)) KB" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$size" -gt $((15 * 1024 * 1024)) ]; then echo "::error::The file is larger than 15 MB"; exit 1; fi
+      - name: Trust the certificate of the test server
+        run: bash .github/scripts/trust-test-certificate.sh
       - name: Test
         run: dotnet test --solution Vapor.slnx -c Release --no-build
         env:
           VAPOR_EXE: ${{ github.workspace }}/artifacts/native/${{ matrix.exe }}
+      - name: Install the real products
+        run: bash .github/scripts/install-real-products.sh "$PWD/artifacts/native/${{ matrix.exe }}"
 
   # The one check that main requires. It waits for all the others.
   ci:

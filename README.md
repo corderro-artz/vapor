@@ -2,14 +2,16 @@
 
 A small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list: apps, themes, web apps and libraries.
 
-Version `0.1.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog).
-It lets you browse products and inspect releases. Installation begins in step 2.
+Version `0.2.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog) and installs apps from it.
+Upgrading and removing come in the next version, and themes, web apps and libraries after that.
 
 ```sh
 vapor
 vapor search editor
 vapor info nfty
 vapor info vaporsoft/nfty@2.13.0 --json
+vapor install nfty
+vapor list
 vapor --offline
 ```
 
@@ -21,7 +23,7 @@ standard error.
 
 Set `VAPOR_CATALOG` to a folder containing `catalog.json` and `packages/`, or
 to an HTTPS address for a `.tar.gz` archive. `VAPOR_HOME` changes where vapor
-saves its cache. `NO_COLOR` turns off colour.
+keeps everything: apps, commands, shortcuts, cache and logs. `NO_COLOR` turns off colour.
 
 ## Where to read
 

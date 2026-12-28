@@ -2,6 +2,11 @@
 
 ## 0.2.0-alpha
 
+- Install apps with `vapor install <product>…`, with `--pre`, `--allow-clash`, `--yes` and `--dry-run`. Each gets its commands, its shortcuts and its kept folders, and a stop at any point leaves nothing half done.
+- List what is installed with `vapor list`, and say what is newer, pulled or damaged. `vapor`, `search` and `info` show it too.
+- Ask before taking a command that another program or product has. Without a person to ask, only `--allow-clash` allows it.
+- Keep a log of the newest 20 runs. `--verbose` shows it, and an unexpected error names the file.
+- Browsing waits at most 5 seconds for the catalog when there is a saved copy.
 - The Windows launcher starts the program that the text file beside it names. It passes on the arguments, input, output, Ctrl+C and exit code.
 - Download one file with limits, up to three more tries and a check of its size and SHA-256. A download that broke off goes on where it stopped.
 - Unpack zip and tar.gz one checked entry at a time. Unsafe paths, links, doubled names and archives that are too large are refused.

@@ -1,0 +1,7 @@
+﻿<ESC>[38;2;214;60;82m■ <ESC>[0mvapor  Installed products
+
+  nfty            1.0.0          app
+  crispr          1.0.0          app      1.1.0 is out
+  tool            1.0.0          app      pulled: Forgets its settings
+  broken                                  damaged: vapor install broken
+  other/gone      1.0.0          app      its catalog is gone

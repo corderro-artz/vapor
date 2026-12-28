@@ -1,6 +1,7 @@
 using Spectre.Console;
 using Vapor.Cli.Commands;
 using Vapor.Cli.Screen;
+using Vapor.Core.Versions;
 
 namespace Vapor.Cli.Tests;
 
@@ -8,18 +9,8 @@ public sealed class ScreenTests
 {
     private static string Render(string command, string? argument, bool color, int width = 100)
     {
-        using var output = new StringWriter();
-        var console = AnsiConsole.Create(new AnsiConsoleSettings
-        {
-            Out = new AnsiConsoleOutput(output),
-            Ansi = color ? AnsiSupport.Yes : AnsiSupport.No,
-            ColorSystem = color ? ColorSystemSupport.TrueColor : ColorSystemSupport.NoColors,
-            Interactive = InteractionSupport.No,
-        });
-        console.Profile.Width = width;
-        var result = new Query(command, argument, "win-x64").Run(Sample.Read());
-        new TextScreen(console).Write(result);
-        return output.ToString().Replace("\u001b", "<ESC>", StringComparison.Ordinal);
+        var result = new Query(command, argument, "win-x64", (_, _) => null).Run(Sample.Read());
+        return Terminal.Render(console => new TextScreen(console).Write(result), color, width);
     }
 
     [Theory]
@@ -45,7 +36,7 @@ public sealed class ScreenTests
     {
         var catalog = Sample.Read();
         var product = catalog.Products[0] with { Summary = new string('a', 65) };
-        var result = new Query("vapor", null, "win-x64").Run(catalog with { Products = [product] });
+        var result = new Query("vapor", null, "win-x64", (_, _) => null).Run(catalog with { Products = [product] });
         using var output = new StringWriter();
         var console = AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(output), Ansi = AnsiSupport.No });
         console.Profile.Width = 80;
@@ -53,10 +44,19 @@ public sealed class ScreenTests
         Assert.Contains("    " + product.Summary, output.ToString().Split(Environment.NewLine));
     }
 
+    [Theory]
+    [InlineData("1.2.0", "installed")]
+    [InlineData("1.0.0", "1.0.0 installed")]
+    public void SaysWhatIsInstalled(string version, string expected)
+    {
+        var item = Assert.Single(new Query("info", "tool", "win-x64", (_, _) => SemVersion.Parse(version)).Run(Sample.Read()).Items);
+        Assert.Equal(expected, Labels.Detail(item));
+    }
+
     [Fact]
     public void NoBuildForThisSystem()
     {
-        var item = Assert.Single(new Query("info", "other", "osx-arm64").Run(Sample.Read()).Items);
+        var item = Assert.Single(new Query("info", "other", "osx-arm64", (_, _) => null).Run(Sample.Read()).Items);
         Assert.Null(item.Newest);
         Assert.Contains("win-x64", Labels.Detail(item), StringComparison.Ordinal);
     }

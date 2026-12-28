@@ -1,45 +1,110 @@
 using System.CommandLine;
+using System.Reflection;
+using Spectre.Console;
+using Vapor.Cli.Commands;
 using Vapor.Cli.Screen;
 using Vapor.Core;
 using Vapor.Core.Safety;
+using Vapor.Machine;
+using Vapor.Machine.Installed;
+using Vapor.Machine.Sources;
 
 namespace Vapor.Cli;
 
+/// <summary>Puts the parts together, and catches what nobody expected.</summary>
 internal static class Composition
 {
     internal static async Task<int> RunAsync(string[] args)
     {
         var location = Environment.GetEnvironmentVariable("VAPOR_CATALOG");
         if (location is not null) Console.Error.WriteLine("Using VAPOR_CATALOG.");
-        var json = new Option<bool>("--json") { Recursive = true, Description = "Write one JSON object." };
-        var offline = new Option<bool>("--offline") { Recursive = true, Description = "Use only a local or saved catalog." };
-        var verbose = new Option<bool>("--verbose") { Recursive = true, Description = "Show the catalog source." };
-        var root = new RootCommand("Browse Vaporsoft products.");
-        root.Options.Add(json);
-        root.Options.Add(offline);
-        root.Options.Add(verbose);
+        var line = new CommandLine();
+        var parsed = line.Root.Parse(args);
+        var shared = line.Read(parsed);
+        if (parsed.Errors.Count != 0) return WrongUse(parsed, location, shared.Json);
 
-        Task<int> Run(ParseResult parsed, string command, string? argument, CancellationToken stop) =>
-            Browse.RunAsync(new(command, argument, Browse.Platform()), location, parsed.GetValue(offline), parsed.GetValue(json),
-                parsed.GetValue(verbose), stop);
-
-        root.SetAction((parsed, stop) => Run(parsed, "vapor", null, stop));
-        Add(root, "search", "Find text in product ids, names and summaries.", "text", Run);
-        Add(root, "info", "Show details and the five newest versions.", "product", Run);
-        var result = root.Parse(args);
-        if (result.Errors.Count == 0) return await result.InvokeAsync().ConfigureAwait(false);
-        foreach (var error in result.Errors) Console.Error.WriteLine(SafeText.Display(error.Message));
-        if (result.GetValue(json)) JsonScreen.Write(new(result.CommandResult.Command.Name, [], Problem.WrongUse), location, null);
-        return (int)ExitCode.WrongUse;
+        var folders = Folders.Find();
+        var log = new Log(folders.Logs, TimeProvider.System, shared.Verbose ? Console.Error.WriteLine : null);
+        log.Add($"vapor {Version} {string.Join(' ', args)}");
+        try
+        {
+            using var http = Source.CreateClient();
+            var computer = new Computer(folders, Path.Combine(AppContext.BaseDirectory, "vapor-launcher.exe"),
+                Environment.GetEnvironmentVariable("PATH") ?? "");
+            line.Session = new(http, computer, log, location, shared);
+            return await parsed.InvokeAsync(new() { EnableDefaultExceptionHandler = false }).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // The last place that can say something about a bug. The log gets all of it.
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            log.Add(error);
+            log.Keep();
+            Session.Say($"{Problem.Bug.Message} What happened is in {log.Path}");
+            if (shared.Json) JsonScreen.Write(new Result(parsed.CommandResult.Command.Name, [], Problem.Bug), location, null);
+            return (int)ExitCode.Failed;
+        }
     }
 
-    private static void Add(RootCommand root, string name, string description, string parameter,
-        Func<ParseResult, string, string?, CancellationToken, Task<int>> run)
+    private static string Version => typeof(Composition).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
+    private static int WrongUse(ParseResult parsed, string? location, bool json)
     {
-        var command = new Command(name, description);
+        foreach (var error in parsed.Errors) Console.Error.WriteLine(SafeText.Display(error.Message));
+        if (json) JsonScreen.Write(new Result(parsed.CommandResult.Command.Name, [], Problem.WrongUse), location, null);
+        return (int)ExitCode.WrongUse;
+    }
+}
+
+/// <summary>Every command with its options. Each one is a few lines here.</summary>
+internal sealed class CommandLine
+{
+    private readonly Option<bool> _json = new("--json") { Recursive = true, Description = "Write one JSON object, and ask nothing." };
+    private readonly Option<bool> _offline = new("--offline") { Recursive = true, Description = "Use only what is on this computer." };
+    private readonly Option<bool> _verbose = new("--verbose") { Recursive = true, Description = "Show each step." };
+
+    internal CommandLine()
+    {
+        Root = new("Install and browse Vaporsoft products.") { _json, _offline, _verbose };
+        Root.SetAction((_, stop) => Browse.RunAsync(Session, "vapor", null, stop));
+        Add("search", "Find text in product ids, names and summaries.", "text");
+        Add("info", "Show details and the five newest versions.", "product");
+        Root.Subcommands.Add(InstallCommand());
+        var list = new Command("list", "Show what is installed, and what has news.");
+        list.SetAction((_, stop) => Listing.RunAsync(Session, stop));
+        Root.Subcommands.Add(list);
+    }
+
+    internal RootCommand Root { get; }
+
+    internal Session Session { private get; set; } = null!;
+
+    internal Shared Read(ParseResult parsed) => new(parsed.GetValue(_json), parsed.GetValue(_offline), parsed.GetValue(_verbose));
+
+    private void Add(string name, string description, string parameter)
+    {
         var argument = new Argument<string>(parameter);
-        command.Arguments.Add(argument);
-        command.SetAction((parsed, stop) => run(parsed, name, parsed.GetValue(argument), stop));
-        root.Subcommands.Add(command);
+        var command = new Command(name, description) { argument };
+        command.SetAction((parsed, stop) => Browse.RunAsync(Session, name, parsed.GetValue(argument), stop));
+        Root.Subcommands.Add(command);
+    }
+
+    private Command InstallCommand()
+    {
+        var names = new Argument<string[]>("product") { Arity = ArgumentArity.OneOrMore, Description = "Such as nfty, or nfty@2.13.0 for one version." };
+        var pre = new Option<bool>("--pre") { Description = "Count prereleases when choosing the newest version." };
+        var allowClash = new Option<bool>("--allow-clash") { Description = "Install even if another program has the command." };
+        var yes = new Option<bool>("--yes", "-y") { Description = "Answer yes to every question but a command that is taken." };
+        var dryRun = new Option<bool>("--dry-run") { Description = "Show what would happen, and stop." };
+        var command = new Command("install", "Put products on this computer.") { names, pre, allowClash, yes, dryRun };
+        command.SetAction((parsed, stop) =>
+        {
+            if (Environment.IsPrivilegedProcess)
+                Session.Say("vapor runs with administrator rights. What it installs is only for the account that it runs as.");
+            var errors = AnsiConsole.Create(new() { Out = new AnsiConsoleOutput(Console.Error) });
+            var options = new InstallOptions(parsed.GetValue(names)!, parsed.GetValue(pre), parsed.GetValue(allowClash), parsed.GetValue(dryRun));
+            return new Install(Session, options, new(AnsiConsole.Console, errors, Session)).RunAsync(stop);
+        });
+        return command;
     }
 }

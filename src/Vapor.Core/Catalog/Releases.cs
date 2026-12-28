@@ -9,6 +9,9 @@ internal static partial class Releases
     private static SemVersion? Version(VersionFile file, string number) =>
         number == file.Version ? SemVersion.Parse(number) : null;
 
+    internal static bool IsPlatform(string name) =>
+        name is "win-x64" or "win-arm64" or "linux-x64" or "linux-arm64" or "osx-x64" or "osx-arm64";
+
     internal static Answer<Release> App(AppFile file, string number)
     {
         if (Version(file, number) is not { } version) return Problem.InvalidVersion;
@@ -16,8 +19,7 @@ internal static partial class Releases
         var downloads = new Dictionary<string, Download>(StringComparer.Ordinal);
         foreach (var (target, item) in file.Downloads)
         {
-            if (target is not ("win-x64" or "win-arm64" or "linux-x64" or "linux-arm64" or "osx-x64" or "osx-arm64"))
-                return Problem.InvalidDownload;
+            if (!IsPlatform(target)) return Problem.InvalidDownload;
             if (ReadDownload(item, number, target) is not { } download) return Problem.InvalidDownload;
             downloads.Add(target, download);
         }

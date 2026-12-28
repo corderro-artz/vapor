@@ -5,5 +5,5 @@
 - `Vapor.Core` decides, `Vapor.Machine` does, `Vapor.Cli` talks. If the build refuses a call, the code is in the wrong project. Move it; don't switch the check off.
 - `docs/catalog/` is a copy. Change the standard in `vaporsoft-dev/vapor-catalog`, never here.
 - The macOS workflow runs once when a pull request opens. With Windows and Linux green, a queued job with no runner or a cancellation before assignment satisfies review. Report macOS as untested and proceed without waiting or retrying. If it starts, check the result before merging. A build or test failure blocks the merge until fixed and verified. Only the owner can request another run. Releases still need all six builds and tests.
-- Say what you tried on a real Windows, macOS, VS Code or Zed and what you didn't. CI doesn't have most of them.
+- Tests of real software run in CI on GitHub's machines. No Docker, sandboxes or tests on the owner's PC unless they ask. List what CI can't check under "Not tried yet" in the handoff, and don't wait for it.
 - Update `docs/handoff.md` in the same pull request when a step is done.

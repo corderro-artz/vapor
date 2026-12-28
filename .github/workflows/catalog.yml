@@ -29,3 +29,32 @@ jobs:
           test ! -s diagnostics.txt
           jq -e '.ok and (.results | length > 0)' catalog.json
           jq -r '.results[].id' catalog.json
+
+  # The same script as in CI, so that a release that broke is noticed on a day without a pull request.
+  install:
+    name: Install on ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Windows, runner: windows-latest, target: win-x64, exe: vapor.exe }
+          - { system: Linux, runner: ubuntu-22.04, target: linux-x64, exe: vapor }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the native file
+        run: dotnet publish src/Vapor.Cli -c Release -r ${{ matrix.target }} -o artifacts/native
+      - name: Build the launcher
+        if: matrix.system == 'Windows'
+        run: dotnet publish src/Vapor.Launcher -c Release -r ${{ matrix.target }} -o artifacts/native
+      - name: Install the real products
+        run: bash .github/scripts/install-real-products.sh "$PWD/artifacts/native/${{ matrix.exe }}"

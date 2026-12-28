@@ -20,6 +20,13 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 ## What is done
 
+**Step 2, install an app.** `vapor install` downloads, checks and unpacks an
+app, keeps a record of it and makes its commands and shortcuts. `vapor list`
+shows what is there. Hostile archives are refused by the native file in the
+end-to-end tests. `.github/scripts/install-real-products.sh` installs nfty on
+Windows and Linux and crispr on Windows from their real releases, in CI and
+every night.
+
 **Step 1, read the catalog.** `vapor`, `search` and `info` browse the products
 with text or JSON output. They read a local folder, fetch the public archive
 or use a saved copy offline. The contract comes from
@@ -125,6 +132,13 @@ Check again afterwards. It counts as on when GitHub says so, not when the comman
 
 Each step is a branch and a pull request, or a few. A step is finished when what the table says works, its tests are in the solution, CI is green on Windows and Linux, the version and `CHANGELOG.md` are raised, and this page says so.
 
+**Tests run in CI/CD on GitHub's machines.** One script installs real software
+with the same steps on Windows and Linux. No Docker, sandboxes or tests on the
+owner's PC unless they ask. Never touch their own VS Code, Zed, PATH or Start
+menu. What GitHub's machines can't check goes under "Not tried yet", and no
+step waits for it. Building and running the unit tests on any computer is fine:
+they use temporary folders.
+
 **One macOS attempt per pull request.** `macos.yml` runs when the pull request
 opens. Once Windows, Linux and `ci` pass, a macOS job queued without a runner
 or cancelled before assignment satisfies the review rule. Record macOS as
@@ -139,12 +153,12 @@ still have to pass.
 | --- | --- | --- |
 | **0. The empty shell** | `0.0.0-alpha` | Done |
 | **1. Read the catalog** | `0.1.0-alpha` | `vapor`, `vapor search` and `vapor info` show the six products, also with `--json` and `--offline`. Every file in `tests/contract` is accepted or refused as it should be. The version rules give what the table in the standard says |
-| **2. Install an app** | `0.2.0-alpha` | `vapor install nfty` works on Windows and Linux and `crispr` on Windows, from the real releases. `vapor list` shows them. Every hostile archive is refused. Tried on a real Windows PC, with its antivirus on |
-| **3. Change and undo** | `0.3.0-alpha` | `upgrade`, `rollback` and `remove` keep nfty's settings. Stopped after any step, the next run ends in the old or the new version. Taskbar pins tried on a real Windows PC |
-| **4. vapor installs itself** | `0.4.0-alpha` | The one-line install works on a clean Windows, Linux and macOS. `vapor upgrade` and `rollback` work on vapor itself. The release workflow builds all six files. Releasing is the owner's word |
-| **5. Themes** | next MINOR | The shared test passes for each program. Tried in a real VS Code and a real Zed |
+| **2. Install an app** | `0.2.0-alpha` | `vapor install nfty` works on Windows and Linux and `crispr` on Windows, from the real releases. `vapor list` shows them. Every hostile archive is refused. All of it in CI on both systems |
+| **3. Change and undo** | `0.3.0-alpha` | `upgrade`, `rollback` and `remove` keep nfty's settings. Stopped after any step, the next run ends in the old or the new version. CI upgrades and removes a real product on Windows and Linux |
+| **4. vapor installs itself** | `0.4.0-alpha` | The one-line install works in CI on GitHub's fresh Windows and Linux machines, and on macOS when there is one. `vapor upgrade` and `rollback` work on vapor itself. The release workflow builds all six files. Releasing is the owner's word |
+| **5. Themes** | next MINOR | The shared test passes for each program. CI puts the themes in a fresh VS Code and a fresh Zed on Windows and Linux, as far as they run there |
 | **6. Libraries** | next MINOR | `vapor add akira` and `vapor add design-system` work in a .NET and an npm project |
-| **7. Web apps** | next MINOR | `vapor install kata` tried in Edge and Chrome on Windows, and in Chrome and Safari on a Mac |
+| **7. Web apps** | next MINOR | `vapor install kata` opens the right page in Edge and Chrome in CI on Windows, and in Chrome on Linux |
 | **8. Other catalogs** | next MINOR | `source add`, `list` and `remove` work, and a clash asks for `source/name` |
 
 Steps 5 to 8 can change places. Ask the owner which comes first.
@@ -174,9 +188,9 @@ Small choices for step 1, already made:
 - **Error codes** such as `hash-mismatch` stay for good once released. Keep them in one list in `Core/Problem.cs` and show the new ones in the pull request.
 - **Polly.Core** can wait for step 2. A catalog is asked for once, and the saved copy is there if that fails.
 
-Step 1 starts from the merged empty shell. The next step is 2, once the owner asks for it.
+The next step is 3, once the owner asks for it.
 
-The tests of a pull request never need the real catalog: they set `VAPOR_CATALOG` to the good one in `tests/contract`. The nightly test reads every file of the real one.
+`dotnet test` never needs the real catalog: the tests bring their own. Only the last step of CI, which installs the real products, uses it. The nightly test reads every file of the real one.
 
 ## Not tried yet
 
@@ -184,7 +198,9 @@ The Step 1 native build read the six products on a Windows PC, including
 the saved copy and the offline miss. The Linux build was also tried in Ubuntu
 under WSL with the .NET runtime. The following checks are still open.
 
-- **Windows:** the launcher and Ctrl+C, junctions, the PATH message, shortcuts and taskbar pins, SmartScreen, antivirus.
+- **Windows on a real PC:** an antivirus that is on, with launchers copied under many names. Whether shortcuts look right in the Start menu, taskbar pins, SmartScreen, the PATH message. GitHub's machines can't show these.
+- **Linux:** a real desktop with the shortcuts in its menu.
+- **Safari on a Mac** for web apps, and whether an open Zed shows a new theme at once.
 - **macOS:** a real desktop. The Step 1 run was queued without a runner at review time. Check the latest result before merging.
 - **VS Code:** its extension commands were tried on Linux in a server build. The desktop program on any system was not.
 - **Zed:** nothing. What the design says comes from its documentation and source.
