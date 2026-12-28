@@ -19,6 +19,7 @@ VAPOR_EXE="$PWD/artifacts/native/vapor" dotnet test --solution Vapor.slnx
 
 ```powershell
 dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
+dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
 $env:VAPOR_EXE = "$PWD\artifacts\native\vapor.exe"
 dotnet test --solution Vapor.slnx
 ```

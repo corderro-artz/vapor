@@ -802,6 +802,8 @@ All of them sit behind `ISystem`, with one folder for each:
 
 **The launcher rarely changes.** An upgrade only rewrites the text file beside it, so it works while the program is open. When a newer vapor brings a newer launcher, the old one is renamed out of the way first, because Windows allows that for a running file and an overwrite not.
 
+**The program ends with its launcher.** The launcher puts the program in a Windows job object that ends with the launcher, however that ends. What the program itself starts stays outside the job, so a window that a command opened stays open. .NET's `KillOnParentExit` was tried first, and closed those windows too.
+
 **Starting other programs.** One class starts `dotnet`, `npm`, `code` and browsers. It finds the full path first, passes every argument on its own, and never uses a shell. On Windows `npm` and `code` are `.cmd` files, which Windows runs through its shell whatever the caller does. So for those, any argument with a character outside letters, digits and `@ / . _ -` is refused. File names are given without their folder, since a folder can hold any character.
 
 ### Libraries
@@ -830,8 +832,7 @@ The trial was one small program with all three libraries, strict JSON reading, z
 | Checked types as `readonly record struct` | `ProductId`, `SemVersion`, `Sha256` | Never mixes up two strings |
 | JSON source generator, in strict mode | Catalog, records, `--json` | Works with AOT. Refused unknown, missing, doubled and null fields in the trial |
 | Process methods new in .NET 11 | Starting `dotnet`, `npm`, `code` | [Output, errors and exit code in one call](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/libraries), without the old deadlocks |
-| `KillOnParentExit` (.NET 11) | The launcher | Closing the terminal closes the program too |
-| `LibraryImport` and COM source generators | `Systems/Windows` | Windows calls that work with AOT |
+| `LibraryImport` and COM source generators | `Systems/Windows`, the launcher | Windows calls that work with AOT |
 | `TimeProvider` | Waits, ages, the lock | Tests don't sleep |
 | Nullable reference types | Everywhere | The usual crash becomes a build error |
 

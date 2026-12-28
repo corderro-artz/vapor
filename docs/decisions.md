@@ -2,6 +2,11 @@
 
 What was decided after [the design](design.md) was settled, newest first. The reasons for everything before that are in the design itself.
 
+## December 28, 2026: step 2
+
+- **The launcher makes its own job object.** .NET's `KillOnParentExit` also closed the windows a command had opened, as soon as that command ended. The launcher's own job holds only the program itself.
+- **The text file beside a launcher is `nfty.target`.** It holds the full path of the program and nothing else.
+
 ## December 28, 2026: step 1
 
 - **One macOS attempt per pull request.** GitHub starts it on opening. With Windows and Linux green, a queue without a runner or a cancellation before assignment satisfies review. Report macOS as untested and leave the actual status visible. No wait or retry for lack of a machine. A run that starts must be checked before merging. Fix and verify any build or test failure. Only the owner can request an additional run. Releases still need all six builds and tests.
