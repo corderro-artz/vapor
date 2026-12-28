@@ -24,7 +24,7 @@ public readonly partial record struct Sha256
     [GeneratedRegex(@"^[0-9a-f]{64}\z")]
     private static partial Regex Pattern { get; }
 
-    internal static Sha256? Parse(string? value) =>
+    public static Sha256? Parse(string? value) =>
         value is not null && Pattern.IsMatch(value) ? new Sha256(value) : null;
 
     public override string ToString() => _value ?? throw new InvalidOperationException("Missing SHA-256.");

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using Vapor.Core;
 using Vapor.Core.Catalog;
 
@@ -66,7 +67,10 @@ public sealed class Source(HttpClient http, string cacheFolder, TimeProvider clo
 
     private async Task<Answer<CatalogSnapshot>> FetchAsync(Uri address, Cache cache, Saved? saved, CancellationToken stop)
     {
-        using var response = await Transport.RequestAsync(http, address, saved?.Tag, stop).ConfigureAwait(false);
+        using var response = await Transport.RequestAsync(http, address, headers =>
+        {
+            if (EntityTagHeaderValue.TryParse(saved?.Tag, out var tag)) headers.IfNoneMatch.Add(tag);
+        }, stop).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotModified && saved is not null)
             return Save(cache, saved with { Checked = clock.GetUtcNow() });
         if (response.StatusCode != HttpStatusCode.OK)

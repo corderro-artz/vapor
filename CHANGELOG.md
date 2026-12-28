@@ -3,6 +3,8 @@
 ## 0.2.0-alpha
 
 - The Windows launcher starts the program that the text file beside it names. It passes on the arguments, input, output, Ctrl+C and exit code.
+- Download one file with limits, up to three more tries and a check of its size and SHA-256. A download that broke off goes on where it stopped.
+- Unpack zip and tar.gz one checked entry at a time. Unsafe paths, links, doubled names and archives that are too large are refused.
 
 ## 0.1.0-alpha
 

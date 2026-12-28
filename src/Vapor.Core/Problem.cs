@@ -2,7 +2,11 @@ namespace Vapor.Core;
 
 public union Answer<T>(T, Problem) where T : notnull;
 
-public sealed record Problem(string Code, ExitCode Exit, string Message)
+/// <param name="Code">Never changes its meaning once released, because scripts rely on it.</param>
+/// <param name="Exit">The number that vapor ends with.</param>
+/// <param name="Message">What happened, in one line.</param>
+/// <param name="Detail">More about this one time, on lines of its own.</param>
+public sealed record Problem(string Code, ExitCode Exit, string Message, string? Detail = null)
 {
     public static Problem MissingCatalog { get; } = new("missing-catalog", ExitCode.Failed, "catalog.json is missing.");
     public static Problem InvalidCatalog { get; } = new("invalid-catalog", ExitCode.Failed, "catalog.json is invalid.");
@@ -26,4 +30,14 @@ public sealed record Problem(string Code, ExitCode Exit, string Message)
     public static Problem NoProduct { get; } = new("no-such-product", ExitCode.NotFound, "No matching product.");
     public static Problem NoVersion { get; } = new("no-such-version", ExitCode.NotFound, "No such version.");
     public static Problem Stopped { get; } = new("stopped", ExitCode.Stopped, "Stopped.");
+    public static Problem NotDownloaded { get; } = new("not-downloaded", ExitCode.NoNetwork, "The file isn't on this computer yet, and vapor is offline.");
+    public static Problem Unreachable { get; } = new("unreachable", ExitCode.NoNetwork, "The server can't be reached.");
+    public static Problem DownloadMissing { get; } = new("download-missing", ExitCode.Failed, "The server doesn't give the file.");
+    public static Problem UnsafeAddress { get; } = new("unsafe-address", ExitCode.Refused, "The download leads to an address that isn't safe.");
+    public static Problem WrongSize { get; } = new("wrong-size", ExitCode.Refused, "The download doesn't have the size the catalog names.");
+    public static Problem HashMismatch { get; } = new("hash-mismatch", ExitCode.Refused, "The download isn't the file the catalog describes.");
+    public static Problem BadArchive { get; } = new("bad-archive", ExitCode.Refused, "The archive is damaged or unsafe.");
+    public static Problem MissingProgram { get; } = new("missing-program", ExitCode.Refused, "The archive doesn't have a program that the catalog names.");
+    public static Problem KeptFolderInside { get; } = new("kept-folder-inside", ExitCode.Refused, "The archive has a folder that belongs to the person.");
+    public static Problem Disk { get; } = new("disk", ExitCode.Failed, "A file can't be written or read.");
 }
