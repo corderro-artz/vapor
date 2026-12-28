@@ -18,6 +18,14 @@ public readonly partial record struct SafePath
         return new(value);
     }
 
+    /// <summary>The path of an entry in an archive. Some Windows programs write \ there, and a folder may end in a slash.</summary>
+    public static SafePath? InArchive(string name)
+    {
+        var path = name.Replace('\\', '/');
+        if (path.EndsWith('/')) path = path[..^1];
+        return IsRelative(path) && path.Split('/').All(part => part.Length <= 255) ? new(path) : null;
+    }
+
     public static bool IsRelative(string value)
     {
         if (value.IndexOfAny(['\\', ':', '*', '?', '"', '<', '>', '|']) >= 0) return false;
