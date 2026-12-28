@@ -2,6 +2,13 @@
 
 What was decided after [the design](design.md) was settled, newest first. The reasons for everything before that are in the design itself.
 
+## December 28, 2026: step 1
+
+- **The test project uses Verify.XunitV3 32.0.1.** This MIT-licensed version supports the project's .NET 11 and xUnit v3 versions. Verify 33 requires a sponsorship or exemption declaration at build time.
+- **The saved catalog is one binary file.** Its name is the SHA-256 of the address. It holds the time of the last successful check, the ETag and the compressed archive. A 304 refreshes the time. An invalid reply leaves the last good copy in place.
+- **The JSON response reports the source.** `override` says whether `VAPOR_CATALOG` is set. `ageSeconds` appears for a saved copy. A failed command has an empty `results` array and an `error` with its code, exit number and message.
+- **The nightly check reads the public archive.** Any skipped file fails that run. Pull requests use the local contract instead.
+
 ## December 28, 2026: step 0
 
 - **No pull request waits for a Mac.** GitHub is short of them. The job waited 15 minutes and was cancelled, which failed `ci`. macOS has its own workflow, after a merge or by hand.

@@ -20,7 +20,15 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 ## What is done
 
-**Step 0, the empty shell.** Four projects and three test projects on .NET 11. `vapor --version` is one native file of about 3 MB. CI builds and tests it on Windows and Linux, checks the format, and proves that `Vapor.Core` can't read the disk. There is no feature yet.
+**Step 1, read the catalog.** `vapor`, `search` and `info` browse the products
+with text or JSON output. They read a local folder, fetch the public archive
+or use a saved copy offline. The contract comes from
+[vapor-catalog PR #3](https://github.com/vaporsoft-dev/vapor-catalog/pull/3).
+The exact commit is in [SOURCE.txt](../tests/contract/SOURCE.txt). All 135
+cases run in the solution. The nightly workflow checks the live catalog.
+
+**Step 0, the empty shell.** The solution uses .NET 11 and Native AOT. CI
+checks the format and proves that `Vapor.Core` can't read the disk.
 
 ## Settled, so don't reopen it
 
@@ -133,7 +141,7 @@ Don't wait for a Mac. `macos.yml` runs by itself after a merge to main, and can 
 
 Steps 5 to 8 can change places. Ask the owner which comes first.
 
-### Step 1, in order
+### Step 1, completed in this order
 
 1. **In the catalog repository,** on a branch of its own: add `tests/contract/`, with one small catalog that is good and one folder for each way a file can be wrong. A list beside them says which file is refused and why. Make the catalog's own tests use it. That is a pull request there.
 2. **Here:** copy `tests/contract/` to the same place, with the commit it came from.
@@ -158,16 +166,18 @@ Small choices for step 1, already made:
 - **Error codes** such as `hash-mismatch` stay for good once released. Keep them in one list in `Core/Problem.cs` and show the new ones in the pull request.
 - **Polly.Core** can wait for step 2. A catalog is asked for once, and the saved copy is there if that fails.
 
-Start from main once the pull request of step 0 is merged, or from its branch before that.
+Step 1 starts from the merged empty shell. The next step is 2, once the owner asks for it.
 
 The tests of a pull request never need the real catalog: they set `VAPOR_CATALOG` to the good one in `tests/contract`. The nightly test reads every file of the real one.
 
 ## Not tried yet
 
-CI runs on GitHub's machines. Nobody has seen vapor on a real desktop.
+The Step 1 native build read the six products on a Windows PC, including
+the saved copy and the offline miss. The Linux build was also tried in Ubuntu
+under WSL with the .NET runtime. The following checks are still open.
 
 - **Windows:** the launcher and Ctrl+C, junctions, the PATH message, shortcuts and taskbar pins, SmartScreen, antivirus.
-- **macOS:** anything. GitHub had no Mac free for the empty shell either, so look at the first run of `macos.yml` after the merge.
+- **macOS:** a real desktop. Check the separate `macos.yml` run for the build and tests.
 - **VS Code:** its extension commands were tried on Linux in a server build. The desktop program on any system was not.
 - **Zed:** nothing. What the design says comes from its documentation and source.
 - **Kata in a real browser,** on any system.

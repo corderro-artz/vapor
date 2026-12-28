@@ -4,7 +4,7 @@ December 27 and 28, 2026. This is the design that vapor is built from. When the 
 
 Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-structure), [themes](#themes), [catalog format 1](#catalog-format-1), [checks and sources](#checks-and-sources).
 
-`vapor` is one small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list. This document settles its commands, its behaviour and how the code is built. Step 0 of the build order, the empty shell, is the only part that exists yet.
+`vapor` is one small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list. This document settles its commands, its behaviour and how the code is built. The current implementation is in [the handoff](handoff.md).
 
 ## The plan
 
