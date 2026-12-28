@@ -8,5 +8,6 @@
     <!-- Only when a system is named, as in publish -r win-x64. Otherwise the lock file would differ per system. -->
     <PublishAot Condition="'$(RuntimeIdentifier)' != ''">true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 </Project>

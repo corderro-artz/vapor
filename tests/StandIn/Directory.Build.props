@@ -1,0 +1,4 @@
+<Project>
+  <!-- Not a test project, so it takes the settings of the repository and skips those of the tests. -->
+  <Import Project="../../Directory.Build.props" />
+</Project>
