@@ -2,6 +2,15 @@
 
 What was decided after [the design](design.md) was settled, newest first. The reasons for everything before that are in the design itself.
 
+## December 28, 2026: step 3
+
+- **A removal is the record first, then the usual cleanup.** The routine that mends a stopped install also deletes commands, shortcuts and version folders that no record names. Only those that lead into vapor's own programs count.
+- **A program is open when its file is in the product's folder,** on every system. vapor asks the running programs where their files are. Those of other accounts don't tell, and don't count.
+- **A version with an open program stays** until a later run, also on Linux and macOS, where deleting it would work.
+- **`remove` of something that isn't installed ends with 0.** A name that neither this computer nor the catalog has is 3. The catalog is only read for a name that nothing here has.
+- **A damaged record stops `remove`.** `vapor install` mends it first.
+- **`--purge` deletes everything a product keeps,** as one folder for each product, also after the product is gone.
+
 ## December 28, 2026: step 2
 
 - **Tests of real software run on GitHub's machines.** One script installs the real products with the same steps on Windows and Linux, in CI and every night. No Docker, no sandbox and no tests on the owner's PC, unless they ask. What GitHub's machines can't check is listed as untested in the handoff, and no step waits for it.
