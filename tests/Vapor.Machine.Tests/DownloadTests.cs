@@ -53,7 +53,8 @@ public sealed class DownloadTests : DownloadCase
     {
         Server.Break(100_000, silent);
         Server.Rest(100_000);
-        await IsTheFile(Fetch());
+        var downloader = silent ? Impatient() : Downloader;
+        await IsTheFile(downloader.FetchAsync(Named(), false, null, TestContext.Current.CancellationToken));
         Assert.Equal([Address, Address + " bytes=100000-"], Server.Asked);
     }
 
