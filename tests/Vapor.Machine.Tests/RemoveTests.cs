@@ -135,6 +135,38 @@ public sealed class RemoveTests : InstallCase
         Assert.Equal("somebody else's", await File.ReadAllTextAsync(other, Stop));
     }
 
+    /// <summary>A person may make a short name of their own for a program that vapor installed.</summary>
+    [Fact]
+    public async Task ACommandOfYourOwnStaysWhileTheProductDoes()
+    {
+        var offer = Make();
+        await Install(offer);
+        var program = Computer.Command("tool").Program!;
+        var own = Path.Combine(Folders.Commands, Program("mine"));
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllText(own, "launcher");
+            File.WriteAllText(Path.ChangeExtension(own, ".target"), program);
+        }
+        else File.CreateSymbolicLink(own, program);
+
+        await Installer(offer).MendAsync(Assert.Single(Computer.Records.All()).Product!, Stop);
+        Assert.True(Computer.Command("mine").Exists);
+    }
+
+    [Fact]
+    public async Task NotEvenWhatIsKeptWhileAProgramRuns()
+    {
+        await InstallWithSettings();
+        await Assert.ThrowsAsync<PowerCut>(() => Remove(reached: Cut("record")));
+        using (RunningProgram.In(Path.Combine(VersionFolder(), "cli")))
+        {
+            var refused = await Assert.ThrowsAsync<ProblemException>(() => Remove(purge: true));
+            Assert.Equal(Problem.InUse, refused.Problem);
+        }
+        Assert.True(File.Exists(Settings));
+    }
+
     private string KeptRoot => Path.GetDirectoryName(Kept)!;
 
     private async Task InstallWithSettings()

@@ -48,7 +48,9 @@ public sealed class AppRemover
     {
         var entry = _records.Find(source, id);
         if (entry?.Problem is { } problem) return problem;
-        if (entry is not null && Running.From(_folders.Product(source, id))) return Problem.InUse;
+        // Also without a record: a stopped removal can leave the folder of a program that is open.
+        var folder = _folders.Product(source, id);
+        if (Directory.Exists(folder) && Running.From(folder)) return Problem.InUse;
         return new Removable(entry?.Product, Kept(source, id));
     }
 

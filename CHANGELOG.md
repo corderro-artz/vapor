@@ -4,7 +4,7 @@
 
 - Take apps off with `vapor remove <product>…` or `uninstall`, with `--dry-run`. What an app keeps stays, and `--purge` deletes it after asking, or with `--yes`.
 - A removal stops with code 7 while a program of the app is open. A stop at any point leaves it installed or removed.
-- Commands, shortcuts and version folders that no record names are cleared away. A version with a running program stays until it is closed.
+- Version folders that no record names, and the commands and shortcuts of a product without a record, are cleared away. A version with a running program stays until it is closed.
 
 ## 0.2.0-alpha
 

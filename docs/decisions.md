@@ -4,7 +4,7 @@ What was decided after [the design](design.md) was settled, newest first. The re
 
 ## December 28, 2026: step 3
 
-- **A removal is the record first, then the usual cleanup.** The routine that mends a stopped install also deletes commands, shortcuts and version folders that no record names. Only those that lead into vapor's own programs count.
+- **A removal is the record first, then the usual cleanup.** The routine that mends a stopped install also deletes version folders that no record names, and the commands and shortcuts that lead into a product without a record. A link of your own into a product that is installed stays.
 - **A program is open when its file is in the product's folder,** on every system. vapor asks the running programs where their files are. Those of other accounts don't tell, and don't count.
 - **A version with an open program stays** until a later run, also on Linux and macOS, where deleting it would work.
 - **`remove` of something that isn't installed ends with 0.** A name that neither this computer nor the catalog has is 3. The catalog is only read for a name that nothing here has.

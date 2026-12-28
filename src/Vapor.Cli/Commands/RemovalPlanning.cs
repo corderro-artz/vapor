@@ -34,9 +34,12 @@ internal sealed class RemovalPlanning(Session session, AppRemover remover)
         return remover.Look(source, id) switch
         {
             Removable there => removal with { There = there },
-            Problem problem => removal with { Problem = problem },
+            Problem problem => removal with { Problem = Explain(problem, id) },
         };
     }
+
+    private static Problem Explain(Problem problem, ProductId id) =>
+        problem == Problem.DamagedRecord ? problem with { Detail = $"vapor install {id} mends it." } : problem;
 
     /// <summary>The two parts of a name that <see cref="Known"/> has.</summary>
     internal static (string Source, ProductId Id) Split(string name)

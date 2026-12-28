@@ -4,38 +4,35 @@ using Vapor.Machine.Systems;
 namespace Vapor.Machine.Installed;
 
 /// <summary>
-/// Commands and shortcuts that vapor made and no record names, as a removal leaves them. One that leads anywhere but
-/// into vapor's own programs was made by somebody else and stays, and so does all of a product with a damaged record.
+/// Commands and shortcuts of a product that has no record, as a removal leaves them. One that leads anywhere but into
+/// vapor's own programs was made by somebody else. One into a product that is installed stays too, because it may be
+/// the person's own, and so does all of a product with a damaged record.
 /// </summary>
 internal sealed class Orphans(Folders folders, ISystem system, Log log)
 {
     internal void Delete(IReadOnlyDictionary<string, Entry> entries, Action<string> reached)
     {
         var products = entries.Values.Select(entry => entry.Product).OfType<InstalledProduct>().ToArray();
-        foreach (var command in system.Commands().ToArray())
+        foreach (var command in system.Commands().Where(command => IsLeft(command, entries)).ToArray())
         {
-            if (Owner(command, entries) is null || products.Any(product => product.Commands.ContainsKey(command.Name))) continue;
+            if (products.Any(product => product.Commands.ContainsKey(command.Name))) continue;
             Try($"the command {command.Name}", () => system.DeleteCommand(command.Name));
         }
         reached("commands");
-        foreach (var shortcut in system.Shortcuts().ToArray())
-        {
-            if (Owner(shortcut, entries) is not { } owner) continue;
-            if (entries.GetValueOrDefault(owner)?.Product?.Shortcuts.ContainsKey(shortcut.Name) == true) continue;
+        foreach (var shortcut in system.Shortcuts().Where(shortcut => IsLeft(shortcut, entries)).ToArray())
             Try($"the shortcut {shortcut.Name}", () => system.DeleteShortcut(shortcut.Name));
-        }
         reached("shortcuts");
     }
 
-    /// <summary>The product it was made for, or null if it has to stay whatever the records say.</summary>
-    private string? Owner(Made made, IReadOnlyDictionary<string, Entry> entries) =>
-        folders.Owner(made.Program) is { } owner && entries.GetValueOrDefault(owner)?.Problem is null ? owner : null;
+    /// <summary>It leads into a product of vapor's that has no record.</summary>
+    private bool IsLeft(Made made, IReadOnlyDictionary<string, Entry> entries) =>
+        folders.Owner(made.Program) is { } owner && !entries.ContainsKey(owner);
 
     private void Try(string what, Action delete)
     {
         try
         {
-            log.Add($"Deleting {what}, which no record names.");
+            log.Add($"Deleting {what}, whose product isn't installed.");
             delete();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

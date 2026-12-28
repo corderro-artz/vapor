@@ -56,5 +56,9 @@ internal sealed class Remove(Session session, RemoveOptions options, RemoveScree
             session.Log.Add(error);
             return removal with { Problem = error.Problem };
         }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            return removal with { Problem = Problem.Stopped };
+        }
     }
 }
