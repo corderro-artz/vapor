@@ -15,7 +15,7 @@ internal sealed class InstallScreen(IAnsiConsole output, IAnsiConsole errors, Se
         // With --json only problems are worth a line.
         if (session.Json) return new(AnsiConsole.Create(new() { Out = new AnsiConsoleOutput(TextWriter.Null) }), false);
         var record = plan.Record;
-        new Lines(errors).Headline($"{record.Id} {record.Current.Version}  {record.Current.Platform}, from {record.Source}");
+        new Lines(errors).Headline($"{record.Id} {record.Current.Version}  {Hints.System(record.Current.Platform)}, from {record.Source}");
         if (plan.Substitute) new Lines(errors).Line("  There is none for Windows on Arm, so this is the one for x64.");
         return new(errors, moving: !Console.IsErrorRedirected && errors.Profile.Capabilities.Ansi);
     }

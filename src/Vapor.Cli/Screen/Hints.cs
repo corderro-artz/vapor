@@ -13,4 +13,10 @@ internal static class Hints
         if (commands.Length == 0) return shortcuts.Length == 0 ? "" : char.ToUpperInvariant(shortcuts[0]) + shortcuts[1..] + ".";
         return $"Type {string.Join(" or ", commands)} in a terminal{(shortcuts.Length == 0 ? "" : ", or " + shortcuts)}.";
     }
+
+    /// <summary>A platform such as win-x64, as people say it.</summary>
+    internal static string System(string platform) => platform
+        .Replace("win-", "Windows ", StringComparison.Ordinal)
+        .Replace("osx-", "macOS ", StringComparison.Ordinal)
+        .Replace("linux-", "Linux ", StringComparison.Ordinal);
 }

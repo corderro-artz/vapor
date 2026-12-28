@@ -37,4 +37,10 @@ public sealed class InstallScreenTests
         var plan = Sample.PlanFor(request) with { Clashes = [new("tool", null, new("C:/tool.exe", true))] };
         Assert.Equal(ExitCode.NoAnswer, Question.Settle(new("tool") { Request = request, Plan = plan }, canAsk: false).Problem?.Exit);
     }
+
+    [Theory]
+    [InlineData("win-x64", "Windows x64")]
+    [InlineData("osx-arm64", "macOS arm64")]
+    [InlineData("linux-x64", "Linux x64")]
+    public void NamesTheSystem(string platform, string expected) => Assert.Equal(expected, Hints.System(platform));
 }
