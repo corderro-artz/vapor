@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the native file as people get it, so it refers to no project of vapor. -->
+</Project>

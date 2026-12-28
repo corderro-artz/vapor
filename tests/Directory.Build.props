@@ -1,0 +1,15 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+
+  <PropertyGroup>
+    <!-- A test project is a program that runs its own tests. -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+    <!-- Where the repository is, for the tests that read its files. -->
+    <AssemblyMetadata Include="RepositoryRoot" Value="$(RepositoryRoot)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

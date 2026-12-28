@@ -1,0 +1,13 @@
+T:System.IO.File;Vapor.Core never touches the disk. Read it in Vapor.Machine and pass the facts in.
+T:System.IO.Directory;Vapor.Core never touches the disk. Read it in Vapor.Machine and pass the facts in.
+T:System.IO.FileInfo;Vapor.Core never touches the disk. Read it in Vapor.Machine and pass the facts in.
+T:System.IO.DirectoryInfo;Vapor.Core never touches the disk. Read it in Vapor.Machine and pass the facts in.
+T:System.IO.FileStream;Vapor.Core never touches the disk. Read it in Vapor.Machine and pass the facts in.
+T:System.Net.Http.HttpClient;Vapor.Core never touches the network. That is Vapor.Machine's work.
+T:System.Diagnostics.Process;Vapor.Core never starts a program. That is Vapor.Machine's work.
+T:System.Console;Vapor.Core never talks to the person. Return the answer, and Vapor.Cli shows it.
+P:System.DateTime.Now;Pass the time in, so that a test can choose it.
+P:System.DateTime.UtcNow;Pass the time in, so that a test can choose it.
+P:System.DateTime.Today;Pass the time in, so that a test can choose it.
+P:System.DateTimeOffset.Now;Pass the time in, so that a test can choose it.
+P:System.DateTimeOffset.UtcNow;Pass the time in, so that a test can choose it.

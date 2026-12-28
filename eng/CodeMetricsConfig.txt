@@ -1,0 +1,3 @@
+# A method with more than 10 paths through it, or a class that knows more than 40 others, stops the build.
+CA1502(Method): 10
+CA1506(Type): 40

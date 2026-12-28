@@ -1,0 +1,38 @@
+<Project>
+  <PropertyGroup>
+    <!-- The version of vapor. Raise it in the pull request that changes it, with its lines in CHANGELOG.md. -->
+    <Version>0.0.0-alpha</Version>
+    <!-- vapor prints its version as it is, without the commit behind a plus sign. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>vapor</Product>
+    <Company>Vaporsoft</Company>
+    <Authors>Vaporsoft</Authors>
+
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Checks">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Packages">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+  <!-- Building the native file asks for packages of one system, which would end up in the lock file.
+       That build gets a lock file of its own, which is not kept. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <RestoreLockedMode>false</RestoreLockedMode>
+    <NuGetLockFilePath>$(RepositoryRoot)artifacts/locks/$(MSBuildProjectName).$(RuntimeIdentifier).json</NuGetLockFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="$(RepositoryRoot)eng/CodeMetricsConfig.txt" />
+  </ItemGroup>
+</Project>

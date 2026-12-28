@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What people type and see. The only project that knows all the others. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>vapor</AssemblyName>
+    <RootNamespace>Vapor.Cli</RootNamespace>
+    <!-- Only when a system is named, as in publish -r win-x64. Otherwise the lock file would differ per system. -->
+    <PublishAot Condition="'$(RuntimeIdentifier)' != ''">true</PublishAot>
+    <!-- Without this, vapor would need the ICU library on Linux. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vapor.Machine/Vapor.Machine.csproj" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows only: a copy of this small program stands in for each command and starts the version in use.
+       It builds everywhere, so that a mistake in it shows up on every system. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>vapor-launcher</AssemblyName>
+    <RootNamespace>Vapor.Launcher</RootNamespace>
+    <!-- Only when a system is named, as in publish -r win-x64. Otherwise the lock file would differ per system. -->
+    <PublishAot Condition="'$(RuntimeIdentifier)' != ''">true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

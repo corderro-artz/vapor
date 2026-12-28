@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vapor.Core/Vapor.Core.csproj" />
+    <Project Path="src/Vapor.Machine/Vapor.Machine.csproj" />
+    <Project Path="src/Vapor.Cli/Vapor.Cli.csproj" />
+    <Project Path="src/Vapor.Launcher/Vapor.Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vapor.Core.Tests/Vapor.Core.Tests.csproj" />
+    <Project Path="tests/Vapor.Machine.Tests/Vapor.Machine.Tests.csproj" />
+    <Project Path="tests/Vapor.EndToEnd/Vapor.EndToEnd.csproj" />
+  </Folder>
+</Solution>
