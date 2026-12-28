@@ -63,4 +63,7 @@ public abstract class InstallCase : IDisposable
         Installer(offer).InstallAsync(offer.Request, plan, new Consent(false, false), new Unseen(), Stop);
 
     protected void IsInstalled(string id = "tool") => Installed.IsComplete(Computer, id, VersionFolder(id));
+
+    private protected AppRemover Remover(Action<string>? reached = null) =>
+        Computer.Remover(TimeProvider.System, new Log(Folders.Logs, TimeProvider.System), () => { }, reached ?? (_ => { }));
 }

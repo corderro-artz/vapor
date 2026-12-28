@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the real products from their real releases, and sees that they are listed and start.
+# Installs the real products from their real releases, sees that they are listed and start, and removes them.
 # The steps are the same on every system. A new kind of product gets a function here, and a line at the end.
 #
 #   install-real-products.sh <path to vapor>
@@ -37,9 +37,31 @@ shortcut() {
   test -n "$(find "$VAPOR_HOME/shortcuts" -type f \( -name "$1.*" -o -name "vapor-$1.*" \))" || fail "there is no shortcut $1"
 }
 
+# Removes an app, and then: it isn't listed, and its command, shortcuts and files are gone.
+gone() {
+  local name=$1
+  echo "::group::remove $name"
+  "$vapor" remove "$name" || fail "$name was not removed"
+  "$vapor" list --json > list.json
+  jq -e --arg name "vaporsoft/$name" '.results | all(.product != $name)' list.json || { cat list.json; fail "$name is still in the list"; }
+  if [ -e "$VAPOR_HOME/bin/$name" ] || [ -e "$VAPOR_HOME/bin/$name.exe" ]; then fail "the command $name is still there"; fi
+  test ! -e "$VAPOR_HOME/apps/vaporsoft/$name" || fail "files of $name are left"
+  test -z "$(find "$VAPOR_HOME/shortcuts" -type f \( -name "$name.*" -o -name "vapor-$name.*" \) 2>/dev/null)" || fail "the shortcut $name is still there"
+  echo "::endgroup::"
+}
+
 cd "$(mktemp -d)"
 app nfty
 shortcut nfty
 # crispr has only a file for Windows.
 if [ "${RUNNER_OS:-}" = Windows ]; then app crispr; fi
 "$vapor" list
+
+# nfty keeps its settings. They stay after a removal, until --purge.
+settings="$VAPOR_HOME/keep/vaporsoft/nfty/.nfty"
+echo mine > "$settings/from-ci"
+gone nfty
+test "$(cat "$settings/from-ci")" = mine || fail "the settings of nfty are gone"
+"$vapor" remove nfty --purge --yes || fail "the settings of nfty were not purged"
+test ! -e "$VAPOR_HOME/keep/vaporsoft/nfty" || fail "the settings of nfty are still there"
+if [ "${RUNNER_OS:-}" = Windows ]; then gone crispr; fi

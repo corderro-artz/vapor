@@ -1,0 +1,11 @@
+■ tool is removed
+  Its settings are still in C:/vapor/keep/vaporsoft/tool
+  Delete them with vapor remove tool --purge
+■ tool is removed
+  Its settings are deleted too.
+■ tool is removed
+■ tool isn't installed
+■ tool isn't installed
+  Its settings are still in C:/vapor/keep/vaporsoft/tool
+  Delete them with vapor remove tool --purge
+■ What tool kept is deleted

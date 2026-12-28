@@ -38,6 +38,12 @@ public sealed class Computer
 
     internal Slot Shortcut(string name) => _system.Shortcut(name);
 
+    public AppRemover Remover(TimeProvider clock, Log log, Action waiting) => Remover(clock, log, waiting, _ => { });
+
+    internal AppRemover Remover(TimeProvider clock, Log log, Action waiting, Action<string> reached) =>
+        new(Folders, Records, new(Folders, Records, _system, log), stop => LockFile.TakeAsync(Folders.Lock, clock, waiting, stop), log)
+        { Reached = reached };
+
     public AppInstaller Installer(HttpClient http, TimeProvider clock, Log log, Action waiting) => Installer(http, clock, log, waiting, _ => { });
 
     internal AppInstaller Installer(HttpClient http, TimeProvider clock, Log log, Action waiting, Action<string> reached) =>

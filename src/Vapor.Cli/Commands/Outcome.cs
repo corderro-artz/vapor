@@ -28,6 +28,6 @@ internal sealed record Outcome(string Name)
     internal string Action => Problem is not null ? "failed" : There is not null ? "unchanged" : IsDone ? "installed" : "planned";
 
     /// <summary>With several products it is the code of the first failure.</summary>
-    internal static int Exit(IEnumerable<Outcome> outcomes, Problem? error) =>
-        (int)((error ?? outcomes.Select(outcome => outcome.Problem).FirstOrDefault(problem => problem is not null))?.Exit ?? ExitCode.Done);
+    internal static int Exit(IEnumerable<Problem?> problems, Problem? error) =>
+        (int)((error ?? problems.FirstOrDefault(problem => problem is not null))?.Exit ?? ExitCode.Done);
 }

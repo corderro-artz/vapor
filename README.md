@@ -2,8 +2,8 @@
 
 A small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list: apps, themes, web apps and libraries.
 
-Version `0.2.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog) and installs apps from it.
-Upgrading and removing come in the next version, and themes, web apps and libraries after that.
+Version `0.3.0-alpha` reads the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog), installs apps from it and removes them.
+Upgrading comes next, and themes, web apps and libraries after that.
 
 ```sh
 vapor
@@ -12,6 +12,7 @@ vapor info nfty
 vapor info vaporsoft/nfty@2.13.0 --json
 vapor install nfty
 vapor list
+vapor remove nfty
 vapor --offline
 ```
 

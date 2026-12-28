@@ -55,8 +55,13 @@ public sealed record Folders(string Root, string Cache, string Logs, string Comm
 
     internal string Version(string source, ProductId id, SemVersion version) => Path.Combine(Product(source, id), version.ToString());
 
+    internal string Keep => Path.Combine(Root, "keep");
+
+    /// <summary>All that one product keeps, whatever its version.</summary>
+    internal string KeptBy(string source, ProductId id) => Path.GetFullPath(Path.Combine(Keep, source, id.ToString()));
+
     internal string Kept(string source, ProductId id, SafePath folder) =>
-        Path.GetFullPath(Path.Combine(Root, "keep", source, id.ToString(), folder.ToString()));
+        Path.GetFullPath(Path.Combine(KeptBy(source, id), folder.ToString()));
 
     /// <summary>The full path of a program in the version that is in use.</summary>
     internal string Program(InstalledProduct product, SafePath program) => Path.GetFullPath(Path.Combine(

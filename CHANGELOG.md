@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha
+
+- Take apps off with `vapor remove <product>…` or `uninstall`, with `--dry-run`. What an app keeps stays, and `--purge` deletes it after asking, or with `--yes`.
+- A removal stops with code 7 while a program of the app is open. A stop at any point leaves it installed or removed.
+- Version folders that no record names, and the commands and shortcuts of a product without a record, are cleared away. A version with a running program stays until it is closed.
+
 ## 0.2.0-alpha
 
 - Install apps with `vapor install <product>…`, with `--pre`, `--allow-clash`, `--yes` and `--dry-run`. Each gets its commands, its shortcuts and its kept folders, and a stop at any point leaves nothing half done.

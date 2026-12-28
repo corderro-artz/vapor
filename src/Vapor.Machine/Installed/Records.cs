@@ -63,6 +63,9 @@ public sealed class Records(Folders folders)
         File.Move(path + ".new", path, overwrite: true);
     }
 
+    /// <summary>From here on the product isn't installed.</summary>
+    internal void Delete(string source, ProductId id) => File.Delete(FileOf(source, id));
+
     /// <summary>One command starts one program, so the older product no longer has it.</summary>
     internal void Drop(string command, string except)
     {

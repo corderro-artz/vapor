@@ -39,6 +39,23 @@ internal sealed class WindowsSystem(Folders folders, string launcher) : ISystem
         File.Move(CommandPath(name) + ".new", CommandPath(name));
     }
 
+    // vapor's commands are the ones with a text file beside them, also when the launcher itself is already gone.
+    public IEnumerable<Made> Commands() => Names(folders.Commands, ".target").Select(name => new Made(name, File.ReadAllText(TargetOf(name)).Trim()));
+
+    public void DeleteCommand(string name)
+    {
+        // The launcher goes first. The text file says that vapor made it, so it goes last.
+        File.Delete(CommandPath(name));
+        File.Delete(TargetOf(name));
+    }
+
+    public IEnumerable<Made> Shortcuts() => Names(folders.Shortcuts, ".lnk").Select(name => new Made(name, ShellLink.Read(ShortcutPath(name))));
+
+    public void DeleteShortcut(string name) => File.Delete(ShortcutPath(name));
+
+    private static IEnumerable<string> Names(string folder, string ending) => Directory.Exists(folder)
+        ? Directory.EnumerateFiles(folder, "*" + ending).Select(Path.GetFileNameWithoutExtension).OfType<string>() : [];
+
     public Slot Shortcut(string name)
     {
         var path = ShortcutPath(name);

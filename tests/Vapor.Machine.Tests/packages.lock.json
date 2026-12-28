@@ -129,6 +129,9 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "standin": {
+        "type": "Project"
+      },
       "vapor.core": {
         "type": "Project"
       },

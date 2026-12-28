@@ -70,6 +70,7 @@ internal sealed class CommandLine
         Add("search", "Find text in product ids, names and summaries.", "text");
         Add("info", "Show details and the five newest versions.", "product");
         Root.Subcommands.Add(InstallCommand());
+        Root.Subcommands.Add(RemoveCommand());
         var list = new Command("list", "Show what is installed, and what has news.");
         list.SetAction((_, stop) => Listing.RunAsync(Session, stop));
         Root.Subcommands.Add(list);
@@ -101,10 +102,28 @@ internal sealed class CommandLine
         {
             if (Environment.IsPrivilegedProcess)
                 Session.Say("vapor runs with administrator rights. What it installs is only for the account that it runs as.");
-            var errors = AnsiConsole.Create(new() { Out = new AnsiConsoleOutput(Console.Error) });
+            var errors = Errors();
             var options = new InstallOptions(parsed.GetValue(names)!, parsed.GetValue(pre), parsed.GetValue(allowClash), parsed.GetValue(dryRun));
             return new Install(Session, options, new(AnsiConsole.Console, errors, Session)).RunAsync(stop);
         });
         return command;
     }
+
+    private Command RemoveCommand()
+    {
+        var names = new Argument<string[]>("product") { Arity = ArgumentArity.OneOrMore, Description = "Such as nfty." };
+        var purge = new Option<bool>("--purge") { Description = "Delete the folders it keeps, with your settings, too." };
+        var yes = new Option<bool>("--yes", "-y") { Description = "Answer yes to the question that --purge asks." };
+        var dryRun = new Option<bool>("--dry-run") { Description = "Show what would happen, and stop." };
+        var command = new Command("remove", "Take products off this computer.") { names, purge, yes, dryRun };
+        command.Aliases.Add("uninstall");
+        command.SetAction((parsed, stop) =>
+        {
+            var options = new RemoveOptions(parsed.GetValue(names)!, parsed.GetValue(purge), parsed.GetValue(yes), parsed.GetValue(dryRun));
+            return new Remove(Session, options, new(AnsiConsole.Console, Errors())).RunAsync(stop);
+        });
+        return command;
+    }
+
+    private static IAnsiConsole Errors() => AnsiConsole.Create(new() { Out = new AnsiConsoleOutput(Console.Error) });
 }

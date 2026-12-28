@@ -10,6 +10,11 @@ internal readonly record struct Slot(bool Exists, string? Program);
 /// <param name="Id">How Windows knows the program as the same one in every version.</param>
 internal sealed record Shortcut(string Name, string Program, string Id);
 
+/// <summary>A command or shortcut that is there.</summary>
+/// <param name="Name">What people type or see.</param>
+/// <param name="Program">The full path of the program it starts, if that can be told.</param>
+internal readonly record struct Made(string Name, string? Program);
+
 /// <summary>Everything that Windows, Linux and macOS do in ways of their own.</summary>
 internal interface ISystem
 {
@@ -27,7 +32,17 @@ internal interface ISystem
     /// <summary>Makes the command, or points one that vapor made at another program. That happens in one step.</summary>
     public void MakeCommand(string name, string program);
 
+    /// <summary>The commands that vapor may have made. Which of them it did, the program they start says.</summary>
+    public IEnumerable<Made> Commands();
+
+    public void DeleteCommand(string name);
+
     public Slot Shortcut(string name);
+
+    /// <summary>The shortcuts that vapor may have made.</summary>
+    public IEnumerable<Made> Shortcuts();
+
+    public void DeleteShortcut(string name);
 
     public void MakeShortcut(Shortcut shortcut);
 

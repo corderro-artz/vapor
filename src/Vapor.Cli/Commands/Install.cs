@@ -34,7 +34,7 @@ internal sealed class Install(Session session, InstallOptions options, InstallSc
             error = Problem.Stopped;
         }
         screen.Show(outcomes, snapshot, error);
-        return Outcome.Exit(outcomes, error);
+        return Outcome.Exit(outcomes.Select(outcome => outcome.Problem), error);
     }
 
     private async Task CarryOutAsync(List<Outcome> outcomes, CancellationToken stop)

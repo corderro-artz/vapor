@@ -34,6 +34,9 @@ internal sealed class Session(HttpClient http, Computer computer, Log log, strin
     internal AppInstaller Installer() => computer.Installer(http, TimeProvider.System, log,
         () => Say("Another vapor is working. Waiting up to a minute."));
 
+    internal AppRemover Remover() => computer.Remover(TimeProvider.System, log,
+        () => Say("Another vapor is working. Waiting up to a minute."));
+
     internal static void Say(string line) => Console.Error.WriteLine(SafeText.Display(line));
 
     internal static string Platform { get; } = FindPlatform();
