@@ -3,13 +3,12 @@ name: CI
 
 on:
   push:
-    branches: ['chore/first-lock-files']
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
-
-env:
-  CI: 'false'
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
@@ -67,23 +66,6 @@ jobs:
         run: dotnet test --solution Vapor.slnx -c Release --no-build
         env:
           VAPOR_EXE: ${{ github.workspace }}/artifacts/native/${{ matrix.exe }}
-
-  locks:
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-      - run: |
-          dotnet restore Vapor.slnx --force-evaluate
-          dotnet format Vapor.slnx --no-restore
-          git diff | head -100
-          git config user.name Claude; git config user.email noreply@anthropic.com
-          git checkout -q -b chore/first-lock-files-result
-          git add -A; git commit -qm "wip: lock files"; git push -q origin HEAD
 
   # The one check that main requires. It waits for all the others.
   ci:
