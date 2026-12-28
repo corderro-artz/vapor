@@ -69,7 +69,9 @@ After adding or changing a package, commit the `packages.lock.json` files that `
 - **version-tags-kept:** a tag that starts with `v` can be made, but nobody can change or delete it.
 - **version-tags-only:** a tag whose name doesn't have the shape of a version can't be made. GitHub only matches the shape, so `version-tag.yml` checks the rest.
 
-The files do nothing by themselves. Turn them on once with the GitHub command line, from this folder in PowerShell. The last line makes releases permanent too.
+Releases are immutable as well, so a published one can't be changed.
+
+All of it has been on since December 28, 2026. The files do nothing by themselves: after changing one, change the rule on GitHub too. `docs/handoff.md` says how to check them. These lines turn all of them on in a repository that has none, in PowerShell from this folder:
 
 ```powershell
 Get-ChildItem .github/rulesets/*.json | ForEach-Object { gh api -X POST repos/corderro-artz/vapor/rulesets --input $_.FullName }

@@ -1,6 +1,6 @@
 # Handoff
 
-For whoever builds vapor next, person or agent. It needs nothing but this repository, and from step 1 also access to the catalog repository.
+For whoever builds vapor next, person or agent. It needs nothing but this repository and the catalog repository, and both are public.
 
 ## What vapor is
 
@@ -14,7 +14,7 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 | The design | [design.md](design.md). Read "The plan", "Code structure" and the part for your step |
 | What was decided since | [decisions.md](decisions.md) |
 | The catalog standard | [catalog/SPEC.md](catalog/SPEC.md), a copy. The schemas beside it hold the exact lengths and patterns |
-| The catalog itself, with its checks | `vaporsoft-dev/vapor-catalog`. Private for now, so you need the owner's GitHub access. Its first pull request holds everything until it is merged |
+| The catalog itself, with its checks | `vaporsoft-dev/vapor-catalog`, public |
 | The website | `corderro-artz/corderro-artz.github.io`, which serves vaporsoft.dev |
 | How to work here | [CONTRIBUTING.md](../CONTRIBUTING.md): building, testing, code, branches, commits, versions, tags, pull requests |
 
@@ -37,6 +37,66 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 - The catalog in the organization, the code in the personal account.
 
 If something in the design turns out not to work, stop, say what you found, and suggest the smallest change. Don't build around it quietly.
+
+## Do this first: the protections
+
+Every Vaporsoft repository has the same protections, and they come before any other work. Both repositories had all of them on when this was written, on December 28, 2026. So check first, and turn on only what is missing.
+
+### What has to be on
+
+**On `main`**
+
+1. Nobody can force-push to main or delete it. That includes the owner.
+2. Main changes only through a pull request whose CI passed. It needs 0 approvals. The repository's admin may skip this, for a small inline fix and nothing else. You work with the owner's sign-in, so GitHub would let you skip it too: don't.
+
+**On tags**
+
+3. A tag that starts with `v` can be created, but nobody can change or delete it. That includes the owner.
+4. A tag whose name isn't a valid version can't be created. A valid one is `v<major>.<minor>.<patch>`, and may end in `-alpha`, `-beta` or `-rc`, with a number to repeat it: `v1.2.0-beta.2`.
+5. GitHub only matches the shape of a name, so CI checks strict Semantic Versioning as well. A test checks the version in the project, and `version-tag.yml` checks that a tag is that version, on a commit of main. A release is only made from a tag that passed. The release workflow of step 4 has to check this before it does anything else, and stop if it is wrong.
+
+**On releases**
+
+6. A published release can't be changed, and its tag can't be moved or deleted, because releases are immutable. Nobody deletes a release either.
+
+### Check them
+
+```sh
+gh api repos/corderro-artz/vapor/rulesets --jq '.[] | [.name, .enforcement]'
+gh api repos/corderro-artz/vapor/rules/branches/main --jq '.[].type'
+gh api repos/corderro-artz/vapor/immutable-releases --jq .enabled
+```
+
+The first line has to show these four, all `active`:
+
+| Name | Protection | File in `.github/rulesets/` |
+| --- | --- | --- |
+| `main: no force push or delete` | 1 | `main-history.json` |
+| `main: pull request with CI` | 2 | `main-pull-request.json` |
+| `Protect version tags` | 3 | `version-tags-kept.json` |
+| `Version tags only` | 4 | `version-tags-only.json` |
+
+The second has to show `deletion`, `non_fast_forward`, `pull_request` and `required_status_checks`, and the third `true`. To compare one with its file, read it with `gh api repos/corderro-artz/vapor/rulesets/<id>`.
+
+Then do the same for the catalog, with `vaporsoft-dev/vapor-catalog` in place of `corderro-artz/vapor`. Its files are in its own `.github/rulesets/`.
+
+### Turn on what is missing
+
+From a clone of that repository, one line for each file that is missing, and the last line for releases:
+
+```sh
+gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/main-history.json
+gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/main-pull-request.json
+gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/version-tags-kept.json
+gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/version-tags-only.json
+gh api -X PUT repos/corderro-artz/vapor/immutable-releases
+```
+
+Check again afterwards. It counts as on when GitHub says so, not when the command ended well.
+
+- **GitHub's free plan** enforces these rules only on public repositories. On a private one it answers "Upgrade to GitHub Pro or make this repository public". Never make a repository public to get round that. Tell the owner.
+- **If one can't be turned on,** say which one, by its name and what it protects, and what GitHub answered. Don't start step 1 before the owner has replied.
+- **Never weaken, switch off or delete one** to get something merged.
 
 ## The steps
 
@@ -83,7 +143,7 @@ Small choices for step 1, already made:
 
 Start from main once the pull request of step 0 is merged, or from its branch before that.
 
-Until the catalog is public, set `VAPOR_CATALOG` to a folder with a copy of it. The nightly test against the real catalog has to wait for that too.
+The tests never read the real catalog. They set `VAPOR_CATALOG` to the good one in `tests/contract`.
 
 ## Not tried yet
 
@@ -98,6 +158,4 @@ CI runs on GitHub's machines. Nobody has seen vapor on a real desktop.
 
 ## Open
 
-- **When does the catalog become public?** vapor can't read it for anyone else before that. The owner decides.
-- **Are the repository rules on?** `.github/rulesets/` holds them. CONTRIBUTING.md has the two lines for the owner to run.
 - **Zed needs a file.** Version 1.0.0 of the themes only has one for VS Code. "What a theme release needs" in the design says what to add.

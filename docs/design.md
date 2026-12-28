@@ -53,7 +53,7 @@ The catalog says what exists. `vapor` does the work on the computer. The website
 - **No secret goes from one repository to another.** The catalog looks for new releases itself, and only reads public ones. `docs/releases.md` in the catalog says how.
 - **The code can move later.** GitHub sends old download addresses on, as long as nobody makes a new repository called `corderro-artz/vapor`. Published catalog files hold that address for good.
 - **Each repository has its own version, changelog and protections.**
-- **vapor reads a catalog without signing in,** so it can read yours only once that repository is public. Until then, `VAPOR_CATALOG` points it at a copy on the computer.
+- **vapor reads a catalog without signing in,** so a catalog has to be public, as yours is. `VAPOR_CATALOG` points vapor at a copy on the computer instead, for tests and for trying a change.
 
 ### Build order
 
