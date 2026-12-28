@@ -1,0 +1,16 @@
+﻿<ESC>[38;2;214;60;82m■ <ESC>[0mvapor  Vaporsoft products
+
+  apps
+  other           1.0.0          A made-up app
+  tool            1.2.0          A made-up app
+
+  libraries
+  lib             0.3.0-beta.2   .NET, npm
+
+  themes
+  skin            1.0.0          VS Code, Zed
+
+  web apps
+  site                           Installs through your browser
+
+  info · search · help

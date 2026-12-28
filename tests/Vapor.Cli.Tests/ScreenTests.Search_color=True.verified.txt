@@ -1,0 +1,6 @@
+﻿<ESC>[38;2;214;60;82m■ <ESC>[0mvapor  Search results
+
+  libraries
+  lib             0.3.0-beta.2   .NET, npm
+
+  info · search · help

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Vapor.Cli/Vapor.Cli.csproj" />
+    <PackageReference Include="Verify.XunitV3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+﻿<ESC>[38;2;214;60;82m■ <ESC>[0mvapor  tool (example/tool)
+  A made-up app
+  Example · MIT
+
+  Newest for this computer: 1.2.0
+
+  1.10.0
+    win-x64  10 bytes
+    https://example.com/tool-1.10.0.zip
+    SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    linux-x64  10 bytes
+    https://example.com/tool-1.10.0.tar.gz
+    SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    Folder tool-1.10.0
+    Command tool -> bin/tool
+    Keeps data
+  1.10.0 pulled: Forgets its settings

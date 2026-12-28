@@ -22,4 +22,8 @@ public sealed record Problem(string Code, ExitCode Exit, string Message)
     public static Problem Offline { get; } = new("offline", ExitCode.NoNetwork, "There is no saved catalog for this address.");
     public static Problem Network { get; } = new("network", ExitCode.NoNetwork, "The catalog could not be reached.");
     public static Problem CacheWrite { get; } = new("cache-write", ExitCode.Done, "The catalog could not be saved.");
+    public static Problem WrongUse { get; } = new("wrong-use", ExitCode.WrongUse, "Check the command and its arguments.");
+    public static Problem NoProduct { get; } = new("no-such-product", ExitCode.NotFound, "No matching product.");
+    public static Problem NoVersion { get; } = new("no-such-version", ExitCode.NotFound, "No such version.");
+    public static Problem Stopped { get; } = new("stopped", ExitCode.Stopped, "Stopped.");
 }
