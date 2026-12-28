@@ -28,7 +28,19 @@ internal abstract class UnixSystem(Folders folders) : ISystem
         File.Move(fresh, CommandPath(name), overwrite: true);
     }
 
+    // The folder is shared with other programs. Only a link can be one of vapor's.
+    public IEnumerable<Made> Commands() => Directory.Exists(folders.Commands)
+        ? Directory.EnumerateFileSystemEntries(folders.Commands)
+            .Select(path => new Made(Path.GetFileName(path), new FileInfo(path).LinkTarget)).Where(made => made.Program is not null)
+        : [];
+
+    public void DeleteCommand(string name) => File.Delete(CommandPath(name));
+
     public abstract Slot Shortcut(string name);
+
+    public abstract IEnumerable<Made> Shortcuts();
+
+    public abstract void DeleteShortcut(string name);
 
     public abstract void MakeShortcut(Shortcut shortcut);
 
@@ -41,6 +53,12 @@ internal sealed class MacSystem(Folders folders) : UnixSystem(folders)
     public override bool CanMakeShortcuts => false;
 
     public override Slot Shortcut(string name) => default;
+
+    public override IEnumerable<Made> Shortcuts() => [];
+
+    public override void DeleteShortcut(string name)
+    {
+    }
 
     public override void MakeShortcut(Shortcut shortcut) => throw new NotSupportedException("macOS has no shortcuts yet.");
 }

@@ -11,10 +11,13 @@ namespace Vapor.Machine.Installed;
 /// </summary>
 internal sealed class Reconcile(Folders folders, Records records, ISystem system, Log log)
 {
-    internal void Run()
+    /// <param name="reached">For the tests, which stop in the middle of a removal.</param>
+    internal void Run(Action<string>? reached = null)
     {
         foreach (var file in Directory.EnumerateFiles(folders.Root).Where(Leftovers.Is)) File.Delete(file);
         var entries = records.All().ToDictionary(entry => entry.FullName, StringComparer.Ordinal);
+        // Commands and shortcuts go before the folders, so that none leads to a folder that is gone.
+        new Orphans(folders, system, log).Delete(entries, reached ?? (_ => { }));
         if (Directory.Exists(folders.Apps))
         {
             foreach (var product in Directory.EnumerateDirectories(folders.Apps).SelectMany(Directory.EnumerateDirectories))
@@ -26,14 +29,18 @@ internal sealed class Reconcile(Folders folders, Records records, ISystem system
         }
     }
 
-    /// <summary>Deletes the versions that no record names. A product whose record can't be read keeps all of them.</summary>
+    /// <summary>
+    /// Deletes the versions that no record names, once no program runs from them. A product whose record can't be
+    /// read keeps all of them.
+    /// </summary>
     private void Clear(string folder, Entry? entry)
     {
         foreach (var version in Directory.GetDirectories(folder))
         {
-            if (Leftovers.Is(version)) Leftovers.Delete(version);
-            else if (entry?.Problem is null && !IsNamed(Path.GetFileName(version), entry?.Product)) Remove(version);
+            var isLeft = Leftovers.Is(version) || (entry?.Problem is null && !IsNamed(Path.GetFileName(version), entry?.Product));
+            if (isLeft) Remove(version);
         }
+        if (!Directory.EnumerateFileSystemEntries(folder).Any()) Leftovers.Delete(folder);
     }
 
     private static bool IsNamed(string version, InstalledProduct? product) => product is not null
@@ -43,8 +50,13 @@ internal sealed class Reconcile(Folders folders, Records records, ISystem system
     {
         try
         {
+            if (Running.From(version))
+            {
+                log.Add($"A program runs from {version}, so it stays for now.");
+                return;
+            }
             log.Add($"Deleting {version}, which no record names.");
-            Leftovers.Delete(Leftovers.PutAside(version));
+            Leftovers.Delete(Leftovers.Is(version) ? version : Leftovers.PutAside(version));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

@@ -21,6 +21,14 @@ internal sealed class LinuxSystem(Folders folders) : UnixSystem(folders)
         return new(true, line is null ? null : Unescape(line[Mark.Length..]));
     }
 
+    public override IEnumerable<Made> Shortcuts() => Directory.Exists(_folders.Shortcuts)
+        ? Directory.EnumerateFiles(_folders.Shortcuts, "vapor-*.desktop")
+            .Select(path => Path.GetFileNameWithoutExtension(path)["vapor-".Length..])
+            .Select(name => new Made(name, Shortcut(name).Program))
+        : [];
+
+    public override void DeleteShortcut(string name) => File.Delete(PathOf(name));
+
     public override void MakeShortcut(Shortcut shortcut)
     {
         Directory.CreateDirectory(_folders.Shortcuts);

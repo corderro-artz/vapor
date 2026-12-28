@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../src/Vapor.Machine/Vapor.Machine.csproj" />
+    <!-- A program that can be left running, for what vapor does then. -->
+    <ProjectReference Include="../StandIn/StandIn.csproj" />
   </ItemGroup>
 </Project>
