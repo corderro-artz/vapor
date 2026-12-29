@@ -71,6 +71,7 @@ merges the pull request. A release still needs all six native builds and tests.
 ## Tags and releases
 
 - The owner decides when there is a release. Nobody tags or releases without their word.
+- The Release workflow, started by hand, checks the version, builds the six files, pushes the tag and publishes the release.
 - A tag is `v` and the version: `v0.1.0-alpha`. There is one for each version, on a commit of main where the project has that version. There are no other tags, also not for documentation or milestones.
 - Each tag has one GitHub release with the tag as its title. It is a prerelease if the version has a label.
 - Push the tag first, then make the release with `gh release create <tag> --verify-tag`. Never use `--no-verify` to get round a hook.

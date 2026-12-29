@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0-alpha
+
+- Put vapor itself in place with `vapor setup`, with `--check`, `--no-path` and `--allow-clash`. It copies vapor into its folder, adds the command folder to your `PATH`, makes missing commands, shortcuts and links again and clears away what a stopped run left.
+- Install scripts for PowerShell and `sh`, which download a release, check it and run `vapor setup`.
+- `vapor upgrade` and `rollback` work on vapor itself.
+- `vapor remove vapor` takes vapor off once nothing else is installed, and its line in the `PATH` with it.
+- A catalog that is too new for this vapor is answered with the line that installs the newest.
+- A release workflow that builds Windows, Linux and macOS files for x64 and Arm.
+
 ## 0.3.0-alpha
 
 - Move apps to their newest version with `vapor upgrade [product]…` or `update`, with `--pre`, `--allow-clash`, `--yes` and `--dry-run`. The version before stays on the disk, and a stop at any point leaves the old or the new one.
