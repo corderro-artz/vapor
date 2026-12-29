@@ -1,0 +1,144 @@
+# Releases the version in Directory.Build.props. Started by hand, and only the owner starts it.
+# It checks the version, builds and tests six files, and waits for all of them. Then it pushes the tag and
+# publishes the release with the six downloads, SHA256SUMS and the two install scripts.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: An older commit of main to release. Empty takes the newest.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  check:
+    name: Check the version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        shell: bash
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          tag="v$version"
+          pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)(\.([2-9]|[1-9][0-9]+))?)?$'
+          [[ "$tag" =~ $pattern ]] || fail "$tag is not a version"
+          git merge-base --is-ancestor HEAD origin/main || fail "The commit is not on main"
+          [ -z "$(git tag --list "$tag")" ] || fail "$tag exists already"
+          # sort -V puts 1.0.0~rc before 1.0.0, as Semantic Versioning does with 1.0.0-rc.
+          newest=$( (git tag --list 'v*'; echo "$tag") | sed 's/-/~/' | sort -V | tail -1 | sed 's/~/-/')
+          [ "$newest" = "$tag" ] || fail "$tag is older than $newest"
+          grep -qxF "## $version" CHANGELOG.md || fail "CHANGELOG.md has no lines for $version"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.target }}
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: win-x64, runner: windows-latest, exe: vapor.exe }
+          - { target: win-arm64, runner: windows-11-arm, exe: vapor.exe }
+          # The oldest Linux that vapor runs on is the one its file is built on.
+          - { target: linux-x64, runner: ubuntu-22.04, exe: vapor }
+          - { target: linux-arm64, runner: ubuntu-22.04-arm, exe: vapor }
+          - { target: osx-x64, runner: macos-15-intel, exe: vapor }
+          - { target: osx-arm64, runner: macos-latest, exe: vapor }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: |
+          dotnet restore Vapor.slnx
+          dotnet build Vapor.slnx -c Release --no-restore
+      - name: Build the native files
+        run: |
+          dotnet publish src/Vapor.Cli -c Release -r ${{ matrix.target }} -o artifacts/native
+          if [ "${{ runner.os }}" = Windows ]; then
+            dotnet publish src/Vapor.Launcher -c Release -r ${{ matrix.target }} -o artifacts/native
+          fi
+      - name: Trust the certificate of the test server
+        run: bash .github/scripts/trust-test-certificate.sh
+      - name: Test
+        run: dotnet test --solution Vapor.slnx -c Release --no-build
+        env:
+          VAPOR_EXE: ${{ github.workspace }}/artifacts/native/${{ matrix.exe }}
+      - name: Pack the download
+        run: bash eng/release/pack.sh artifacts/native ${{ matrix.target }} artifacts/dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: artifacts/dist/*
+          if-no-files-found: error
+
+  release:
+    name: Tag and publish
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      # The token stays for the push of the tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts/dist
+          merge-multiple: true
+      - name: Fill in the install scripts
+        run: |
+          bash eng/release/fill.sh artifacts/dist
+          test "$(wc -l < artifacts/dist/SHA256SUMS)" -eq 6
+          if grep -E '@(VERSION|SHA256_[A-Z0-9_]+)@' artifacts/dist/install.ps1 artifacts/dist/install.sh; then
+            echo "::error::An install script is not filled in"
+            exit 1
+          fi
+      - name: Say where each file was built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: artifacts/dist/*
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          awk -v heading="## $VERSION" '$0 == heading { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > notes.md
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
+          git tag "$tag"
+          git push origin "refs/tags/$tag"
+          # Releases can't be changed once published, so every file is added to a draft first.
+          gh release create "$tag" --verify-tag --draft --title "$tag" --notes-file notes.md "${prerelease[@]}" artifacts/dist/*
+          gh release edit "$tag" --draft=false
