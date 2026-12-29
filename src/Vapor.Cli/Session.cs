@@ -25,13 +25,23 @@ internal sealed class Session(HttpClient http, Computer computer, Log log, strin
     /// <summary>A person is there to read a question and to answer it.</summary>
     internal bool CanAsk => !Json && !Console.IsInputRedirected && !Console.IsErrorRedirected;
 
-    internal Task<Answer<CatalogSnapshot>> CatalogAsync(TimeSpan patience, CancellationToken stop)
+    internal async Task<Answer<CatalogSnapshot>> CatalogAsync(TimeSpan patience, CancellationToken stop)
     {
         log.Add($"Reading {location ?? Source.DefaultAddress}");
-        return new Source(http, computer.Folders.Cache, TimeProvider.System).ReadAsync(location, shared.Offline, patience, stop);
+        var source = new Source(http, computer.Folders.Cache, TimeProvider.System);
+        var answer = await source.ReadAsync(location, shared.Offline, patience, stop).ConfigureAwait(false);
+        // The one line that always brings the newest vapor.
+        return answer is Problem problem && problem.Code == Problem.NewerFormat.Code ? problem with { Detail = InstallLine } : answer;
     }
 
+    private static string InstallLine => OperatingSystem.IsWindows()
+        ? "irm https://www.vaporsoft.dev/install.ps1 | iex"
+        : "curl -fsSL https://www.vaporsoft.dev/install.sh | sh";
+
     internal AppInstaller Installer() => computer.Installer(http, TimeProvider.System, log,
+        () => Say("Another vapor is working. Waiting up to a minute."));
+
+    internal SelfSetup Setup() => computer.Setup(TimeProvider.System, log,
         () => Say("Another vapor is working. Waiting up to a minute."));
 
     internal AppRemover Remover() => computer.Remover(TimeProvider.System, log,

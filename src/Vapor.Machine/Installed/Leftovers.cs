@@ -36,6 +36,22 @@ internal static class Leftovers
         }
     }
 
+    /// <summary>
+    /// Windows can't delete a program that is running, but it can move it. So vapor's own files go to the temporary
+    /// folder, where they can be deleted at any time.
+    /// </summary>
+    internal static void DeleteRunning(string file)
+    {
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            File.Move(file, Path.Combine(Path.GetTempPath(), "vapor-removed-" + Path.GetRandomFileName()));
+        }
+    }
+
     /// <summary>What can't be deleted now is left for the next run. A link to a kept folder goes, and never what it leads to.</summary>
     internal static void Delete(string folder)
     {

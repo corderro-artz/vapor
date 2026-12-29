@@ -20,6 +20,13 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 ## What is done
 
+**Step 4, vapor installs itself.** `vapor setup` puts vapor in its folder,
+adds the command folder to `PATH` and repairs commands, shortcuts and links.
+`upgrade`, `rollback` and `remove` work on vapor. The install scripts are in
+[eng/install](../eng/install), and CI runs them on Windows and Linux against
+the files it built. [release.yml](../.github/workflows/release.yml) builds the
+six files and publishes them. It has not been run: that is the owner's word.
+
 **Step 3, change and undo.** `vapor upgrade` puts a new version beside the
 one in use, `vapor rollback` goes back without a download, `vapor install
 nfty@<version>` changes to a named one, and `vapor remove` takes an app off.
@@ -77,7 +84,7 @@ Every Vaporsoft repository has the same protections, and they come before any ot
 
 3. A tag that starts with `v` can be created, but nobody can change or delete it. That includes the owner.
 4. A tag whose name isn't a valid version can't be created. A valid one is `v<major>.<minor>.<patch>`, and may end in `-alpha`, `-beta` or `-rc`, with a number to repeat it: `v1.2.0-beta.2`. GitHub's patterns can't say "any number", so the file lists every form, up to `v99.999.999` with labels up to `.99`.
-5. CI checks strict Semantic Versioning as well, because GitHub can't know which version the project has. A test checks the version in the project, and `version-tag.yml` checks that a tag is that version, on a commit of main. A release is only made from a tag that passed. The release workflow of step 4 has to check this before it does anything else, and stop if it is wrong.
+5. CI checks strict Semantic Versioning as well, because GitHub can't know which version the project has. A test checks the version in the project, and `version-tag.yml` checks that a tag is that version, on a commit of main. A release is only made from a tag that passed. The release workflow checks this before it does anything else, and stops if it is wrong.
 
 **On releases**
 
@@ -197,7 +204,7 @@ Small choices for step 1, already made:
 - **Error codes** such as `hash-mismatch` stay for good once released. Keep them in one list in `Core/Problem.cs` and show the new ones in the pull request.
 - **Polly.Core** can wait for step 2. A catalog is asked for once, and the saved copy is there if that fails.
 
-The next step is 4, once the owner asks for it.
+The next step is 5 to 8, whichever the owner picks.
 
 `dotnet test` never needs the real catalog: the tests bring their own. Only the last step of CI, which installs the real products, uses it. The nightly test reads every file of the real one.
 
@@ -216,8 +223,14 @@ under WSL with the .NET runtime. The following checks are still open.
 - **VS Code:** its extension commands were tried on Linux in a server build. The desktop program on any system was not.
 - **Zed:** nothing. What the design says comes from its documentation and source.
 - **Kata in a real browser,** on any system.
-- **Arm and Intel Mac files:** CI builds only `win-x64` and `linux-x64`, and the macOS workflow `osx-arm64`, until the release workflow exists.
+- **Arm and Intel Mac files:** CI builds only `win-x64` and `linux-x64`, and the macOS workflow `osx-arm64`. The other three are only built by the release workflow.
+- **The release workflow:** never run.
+- **The one-line install on a real PC:** PowerShell's and a browser's protections, and whether a new terminal finds the command. CI serves the downloads itself, so the real addresses have not been used.
+- **zsh and fish:** tests write their files, but no real shell reads them.
 
 ## Open
 
+- **The first release.** The owner runs the Release workflow. Until then the one-line install has nothing to download.
+- **vapor in the catalog.** After the release, `packages/vapor` needs the two files, with the commands `vapor` and `vaporsoft` and the hashes from `SHA256SUMS`. Ask the owner before changing the catalog. Until then `vapor upgrade` says that vapor is not in the catalog.
+- **The website** has to copy `install.ps1` and `install.sh` from the newest release to vaporsoft.dev.
 - **Zed needs a file.** Version 1.0.0 of the themes only has one for VS Code. "What a theme release needs" in the design says what to add.

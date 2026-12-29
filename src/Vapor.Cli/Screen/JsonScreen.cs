@@ -5,6 +5,7 @@ using Vapor.Cli.Commands;
 using Vapor.Core;
 using Vapor.Core.Catalog;
 using Vapor.Core.Plans;
+using Vapor.Machine.Kinds;
 using Vapor.Machine.Sources;
 
 namespace Vapor.Cli.Screen;
@@ -20,8 +21,16 @@ internal sealed record ErrorView(string Code, int Exit, string Message, string? 
 /// <summary>What a command did to one product.</summary>
 internal sealed record ActionView(string Product, string? Kind, string Action, string? Version,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] string? Previous, string? Newest, string? Pulled,
-    string[]? Clashes, string[]? SkippedShortcuts, ErrorView? Error, string? Kept = null)
+    string[]? Clashes, string[]? SkippedShortcuts, ErrorView? Error, string? Kept = null, string[]? Todo = null)
 {
+    internal static ActionView From(SetupReport report, bool check)
+    {
+        var action = report.Steps.Count == 0 ? "unchanged" : check ? "planned" : "installed";
+        var todo = report.Steps.Count == 0 ? null : report.Steps.Select(step => $"{step.Work.ToString().ToLowerInvariant()} {step.Name}").ToArray();
+        return new("vaporsoft/vapor", "app", action, report.Version.ToString(), null, null, null,
+            report.Left is { } left ? [left.Command] : null, null, null, Todo: todo);
+    }
+
     internal static ActionView From(Outcome outcome) => new(outcome.Name, outcome.Kind?.ToString().ToLowerInvariant(), outcome.Action,
         outcome.Version?.ToString(), outcome.Previous?.ToString(), outcome.There?.Newer?.ToString(), outcome.Reason ?? outcome.There?.Pulled,
         Taken(outcome.Plan), Skipped(outcome.Plan),
@@ -110,6 +119,12 @@ internal static class JsonScreen
     internal static void Write(IReadOnlyList<Removal> removals, string? location, CatalogSnapshot? snapshot, Problem? error) =>
         Write("remove", removals.Select(ActionView.From).ToArray(), location, snapshot, error, OutputJson.Default.ResponseActionView,
             removals.All(removal => removal.Problem is null));
+
+    internal static void Write(Answer<SetupReport> answer, bool check, string? location)
+    {
+        ActionView[] results = answer is SetupReport report ? [ActionView.From(report, check)] : [];
+        Write("setup", results, location, null, answer is Problem problem ? problem : null, OutputJson.Default.ResponseActionView);
+    }
 
     internal static void Write(IReadOnlyList<Row> rows, string? location, CatalogSnapshot? snapshot) =>
         Write("list", rows.Select(InstalledView.From).ToArray(), location, snapshot, null, OutputJson.Default.ResponseInstalledView);

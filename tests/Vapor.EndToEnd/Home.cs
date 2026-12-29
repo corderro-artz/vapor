@@ -26,6 +26,14 @@ internal sealed class Home : IDisposable
     internal Task<Run> OfflineAsync(params string[] arguments) =>
         VaporProgram.RunAsync(VaporProgram.Start(Catalog, Path, [.. arguments, "--offline"]));
 
+    /// <summary>Runs a command that vapor made, the way a terminal would.</summary>
+    internal Task<Run> RunCommandAsync(string name, params string[] arguments)
+    {
+        var start = VaporProgram.Start(Catalog, Path, arguments);
+        start.FileName = Command(name);
+        return VaporProgram.RunAsync(start);
+    }
+
     /// <summary>What a run with --json said about its products.</summary>
     internal static JsonElement[] Results(Run run) => [.. JsonElement.Parse(run.Output).GetProperty("results").EnumerateArray()];
 

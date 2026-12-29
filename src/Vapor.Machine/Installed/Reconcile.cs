@@ -30,17 +30,30 @@ internal sealed class Reconcile(Folders folders, Records records, ISystem system
         }
     }
 
+    /// <summary>What <see cref="Run"/> would delete. It changes nothing.</summary>
+    internal IEnumerable<string> Left()
+    {
+        if (!Directory.Exists(folders.Root)) return [];
+        var entries = records.All().ToDictionary(entry => entry.FullName, StringComparer.Ordinal);
+        var versions = !Directory.Exists(folders.Apps) ? [] :
+            from product in Directory.EnumerateDirectories(folders.Apps).SelectMany(Directory.EnumerateDirectories)
+            let entry = entries.GetValueOrDefault($"{Path.GetFileName(Path.GetDirectoryName(product))}/{Path.GetFileName(product)}")
+            from version in Directory.EnumerateDirectories(product)
+            where IsLeft(version, entry) && !Running.From(version)
+            select version;
+        return [.. Directory.EnumerateFiles(folders.Root).Where(Leftovers.Is), .. new Orphans(folders, system, log).Find(entries), .. versions];
+    }
+
+    private static bool IsLeft(string version, Entry? entry) =>
+        Leftovers.Is(version) || (entry?.Problem is null && !IsNamed(Path.GetFileName(version), entry?.Product));
+
     /// <summary>
     /// Deletes the versions that no record names, once no program runs from them. A product whose record can't be
     /// read keeps all of them.
     /// </summary>
     private void Clear(string folder, Entry? entry)
     {
-        foreach (var version in Directory.GetDirectories(folder))
-        {
-            var isLeft = Leftovers.Is(version) || (entry?.Problem is null && !IsNamed(Path.GetFileName(version), entry?.Product));
-            if (isLeft) Remove(version);
-        }
+        foreach (var version in Directory.GetDirectories(folder).Where(version => IsLeft(version, entry))) Remove(version);
         if (!Directory.EnumerateFileSystemEntries(folder).Any()) Leftovers.Delete(folder);
     }
 

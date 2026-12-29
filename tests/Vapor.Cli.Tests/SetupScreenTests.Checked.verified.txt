@@ -1,0 +1,8 @@
+﻿■ vapor setup would
+  Copy vapor 1.0.0 into place
+  Clear away C:/vapor/apps/vaporsoft/tool/.new-abc
+  Make the command vapor
+  Make the shortcut The tool
+  Link vaporsoft/tool .settings
+  Add C:/vapor/bin to your PATH
+  other/tool has the command vapor. Use vaporsoft, or run vaporsoft setup --allow-clash.

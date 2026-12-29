@@ -58,6 +58,8 @@ public sealed record Problem(string Code, ExitCode Exit, string Message, string?
     public static Problem DamagedRecord { get; } = new("damaged-record", ExitCode.Failed, "The note of what is installed is damaged.");
     public static Problem Unfinished { get; } = new("unfinished", ExitCode.Failed, "It is installed, but a command or shortcut could not be made. Run the same line again.");
     public static Problem NotConfirmed { get; } = new("not-confirmed", ExitCode.NoAnswer, "It needs a yes, and got none. --yes gives it.");
+    public static Problem OthersInstalled { get; } = new("others-installed", ExitCode.Failed, "Other products are still installed, and vapor goes last.");
+    public static Problem NotNative { get; } = new("not-native", ExitCode.Failed, "setup needs vapor as one native file, as a release or dotnet publish makes it.");
     public static Problem PurgeFailed { get; } = new("purge-failed", ExitCode.Failed, "It is removed, but what it kept could not all be deleted. Run the same line again.");
     public static Problem Bug { get; } = new("bug", ExitCode.Failed, "Something went wrong inside vapor.");
 }

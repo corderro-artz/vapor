@@ -24,6 +24,9 @@ public readonly partial record struct Sha256
     [GeneratedRegex(@"^[0-9a-f]{64}\z")]
     private static partial Regex Pattern { get; }
 
+    /// <summary>For vapor put in place by hand, where nobody saw the download it came from.</summary>
+    public static Sha256 Unknown { get; } = new(new string('0', 64));
+
     public static Sha256? Parse(string? value) =>
         value is not null && Pattern.IsMatch(value) ? new Sha256(value) : null;
 

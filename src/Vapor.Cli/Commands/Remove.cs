@@ -15,11 +15,12 @@ internal sealed class Remove(Session session, RemoveOptions options, RemoveScree
     internal async Task<int> RunAsync(CancellationToken stop)
     {
         var removals = new List<Removal>();
-        var planning = new RemovalPlanning(session, _remover);
+        var planning = new RemovalPlanning(session, _remover, options.Names);
         Problem? error = null;
         try
         {
-            foreach (var name in options.Names.Distinct(StringComparer.Ordinal))
+            // vapor can only go after everything else.
+            foreach (var name in options.Names.Distinct(StringComparer.Ordinal).OrderBy(name => name is "vapor" or "vaporsoft/vapor"))
                 removals.Add(await planning.PlanAsync(name, stop).ConfigureAwait(false) with { Purge = options.Purge });
             if (!options.DryRun) await CarryOutAsync(planning.Known, removals, stop).ConfigureAwait(false);
         }

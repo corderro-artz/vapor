@@ -2,6 +2,17 @@
 
 What was decided after [the design](design.md) was settled, newest first. The reasons for everything before that are in the design itself.
 
+## December 28, 2026: step 4
+
+- **A vapor put in place by hand has no hash of its download.** Its record holds 64 zeros, which is never taken for a changed hash. The install scripts pass the real one with the hidden `setup --sha256`.
+- **`setup` needs the one native file.** A vapor with its parts beside it can't be copied, and says so.
+- **A download replaces the version in place, also an older one,** because that is what was asked for. vapor run from its own folder leaves the version alone.
+- **The command `vapor` stays with whoever has it,** and `vapor` makes only `vaporsoft`. `--allow-clash` takes it, but never replaces a file that vapor didn't make.
+- **`vapor remove vapor` on Windows moves its running files to the temporary folder.** vapor also goes last: with other products installed it prints the one line that removes them all.
+- **Only vapor's own line comes out of a shell's start-up file:** the marked line for this command folder.
+- **The release workflow is started by hand** and waits for all six files before it pushes the tag. It does not write the catalog entry or the website.
+- **CI runs the one-line install** with the downloads served by the runner itself. The scripts read `VAPOR_DOWNLOADS` for that. The hash written in the script still has to match.
+
 ## December 28, 2026: step 3
 
 - **The record keeps the commands, shortcuts and kept folders of the version before,** under `previous`. Without them a rollback would need the catalog that described that version. The format stays 1, since nothing is released.

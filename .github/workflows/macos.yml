@@ -45,3 +45,9 @@ jobs:
         run: dotnet test --solution Vapor.slnx -c Release --no-build
         env:
           VAPOR_EXE: ${{ github.workspace }}/artifacts/native/vapor
+      - name: Pack the download and fill in the install scripts
+        run: |
+          bash eng/release/pack.sh artifacts/native osx-arm64 artifacts/dist
+          bash eng/release/fill.sh artifacts/dist
+      - name: Install with one line
+        run: bash .github/scripts/try-install.sh "$PWD/artifacts/dist"

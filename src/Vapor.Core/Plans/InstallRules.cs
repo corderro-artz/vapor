@@ -69,7 +69,7 @@ public static class InstallRules
         return Fresh(request with { Exact = version });
     }
 
-    public static bool HashChanged(Product product, InstalledVersion current) =>
+    public static bool HashChanged(Product product, InstalledVersion current) => current.Hash != Sha256.Unknown &&
         product.Versions.OfType<AppRelease>().FirstOrDefault(release => release.Version == current.Version) is { } release
         && release.Downloads.TryGetValue(current.Platform, out var download) && download.Hash != current.Hash;
 

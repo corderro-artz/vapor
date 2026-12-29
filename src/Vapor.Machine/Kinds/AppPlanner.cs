@@ -41,8 +41,9 @@ public sealed class AppPlanner
         return Switch(Present(entry.Product!), SwitchRules.RollBack);
     }
 
-    /// <summary>Whether a program of this version is open.</summary>
-    public bool IsOpen(InstalledProduct product) => Running.From(_folders.Version(product.Source, product.Id, product.Current.Version));
+    /// <summary>Whether a program of this version is open. vapor's own run ends by itself.</summary>
+    public bool IsOpen(InstalledProduct product) => !Itself.Is(product.Source, product.Id)
+        && Running.From(_folders.Version(product.Source, product.Id, product.Current.Version));
 
     /// <summary>A version before that is gone from the disk is no version to go back to.</summary>
     private InstalledProduct Present(InstalledProduct product) => product.Previous is { } previous

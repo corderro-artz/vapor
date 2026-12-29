@@ -7,7 +7,10 @@ using Vapor.Machine.Sources;
 namespace Vapor.Cli.Commands;
 
 /// <summary>Finds what the person named and what there is of it to remove. It changes nothing.</summary>
-internal sealed class RemovalPlanning(Session session, AppRemover remover)
+/// <param name="session">This run.</param>
+/// <param name="remover">What there is to remove.</param>
+/// <param name="asked">Everything that was named, which matters for vapor itself.</param>
+internal sealed class RemovalPlanning(Session session, AppRemover remover, IReadOnlyList<string> asked)
 {
     /// <summary>Every product that is or was on this computer.</summary>
     internal IReadOnlyList<string> Known { get; } = remover.Known();
@@ -31,6 +34,8 @@ internal sealed class RemovalPlanning(Session session, AppRemover remover)
     {
         var (source, id) = Split(name);
         var removal = new Removal(name) { Kind = Kind.App };
+        var staying = remover.Others().Where(other => !asked.Any(name => Names.Match(name, [other]) is not null)).ToArray();
+        if (name == "vaporsoft/vapor" && staying.Length != 0) return removal with { Problem = AppRemover.StillThere(remover.Others()) };
         return remover.Look(source, id) switch
         {
             Removable there => removal with { There = there },

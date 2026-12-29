@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- The version of vapor. Raise it in the pull request that changes it, with its lines in CHANGELOG.md. -->
-    <Version>0.3.0-alpha</Version>
+    <Version>0.4.0-alpha</Version>
     <!-- vapor prints its version as it is, without the commit behind a plus sign. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>vapor</Product>

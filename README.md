@@ -11,13 +11,29 @@ Tell vapor what you want and it takes care of the rest: it downloads the app, ch
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512bd4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](#get-vapor)
 
-> **It's early days.** This is `0.3.0-alpha`. It installs apps only, and themes, web apps and libraries are still to come.
+> **It's early days.** This is `0.4.0-alpha`. It installs apps only, and themes, web apps and libraries are still to come.
 
 ## Get vapor
 
-A one-line installer arrives with the first release. Until then you build it yourself, which takes a few minutes.
+Once the first release is out, one line installs it. Until then, [build it yourself](#build-it-yourself).
 
-**You'll need** the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a C compiler: "Desktop development with C++" from Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, or the Xcode command line tools on macOS.
+**Windows** (PowerShell)
+
+```powershell
+irm https://www.vaporsoft.dev/install.ps1 | iex
+```
+
+**Linux and macOS**
+
+```sh
+curl -fsSL https://www.vaporsoft.dev/install.sh | sh
+```
+
+The script downloads vapor, checks it and runs `vapor setup`, which puts the `vapor` command on your `PATH`. Open a new terminal and you're ready. Running the line again brings vapor up to date.
+
+### Build it yourself
+
+It takes a few minutes. **You'll need** the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a C compiler: "Desktop development with C++" from Visual Studio on Windows, `clang` and `zlib1g-dev` on Linux, or the Xcode command line tools on macOS.
 
 **Windows** (PowerShell)
 
@@ -26,7 +42,7 @@ git clone https://github.com/corderro-artz/vapor
 cd vapor
 dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
 dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
-.\artifacts\native\vapor.exe install nfty
+.\artifacts\native\vapor.exe setup
 ```
 
 **Linux**
@@ -35,10 +51,10 @@ dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
 git clone https://github.com/corderro-artz/vapor
 cd vapor
 dotnet publish src/Vapor.Cli -c Release -r linux-x64 -o artifacts/native
-./artifacts/native/vapor install nfty
+./artifacts/native/vapor setup
 ```
 
-On macOS, follow the Linux steps with `-r osx-arm64` (Apple silicon) or `-r osx-x64` (Intel).
+On macOS, follow the Linux steps with `-r osx-arm64` (Apple silicon) or `-r osx-x64` (Intel). `setup` puts vapor in place, so you can delete the folder you cloned afterwards.
 
 ## Everyday commands
 
@@ -54,6 +70,9 @@ On macOS, follow the Linux steps with `-r osx-arm64` (Apple silicon) or `-r osx-
 | Remove it, keeping your settings | `vapor remove nfty` |
 | Remove it, settings and all | `vapor remove nfty --purge` |
 | See what you have | `vapor list` |
+| Repair vapor's commands, shortcuts and `PATH` | `vapor setup` |
+| Upgrade vapor itself | `vapor upgrade vapor` |
+| Remove vapor, once your apps are off | `vapor remove vapor` |
 
 Not sure what a command will do? Add `--dry-run` to `install`, `upgrade` or `remove` to look first. `--offline` sticks to what's already on your computer, `--json` is for scripts, and `vapor <command> --help` shows the rest.
 
@@ -73,11 +92,7 @@ Not sure what a command will do? Add `--dry-run` to `install`, `upgrade` or `rem
 | Linux | `~/.local/share/vapor` | `~/.local/bin` |
 | macOS | `~/Library/Application Support/vapor` | `~/.local/bin` |
 
-vapor doesn't add the command folder to your `PATH` yet. On Windows, this does it for the window you have open:
-
-```powershell
-$env:Path += ";$env:LOCALAPPDATA\vapor\bin"
-```
+`vapor setup` adds the command folder to your `PATH`. Use `--no-path` to leave it as it is. None of this needs administrator rights.
 
 You can also set these:
 
