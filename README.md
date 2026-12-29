@@ -15,21 +15,21 @@ Tell vapor what you want and it takes care of the rest: it downloads the app, ch
 
 ## Get vapor
 
-Once the first release is out, one line installs it. Until then, [build it yourself](#build-it-yourself).
+Install [vapor 0.4.0-alpha](https://github.com/corderro-artz/vapor/releases/tag/v0.4.0-alpha) with one command, or [build it yourself](#build-it-yourself).
 
 **Windows** (PowerShell)
 
 ```powershell
-irm https://www.vaporsoft.dev/install.ps1 | iex
+irm https://github.com/corderro-artz/vapor/releases/download/v0.4.0-alpha/install.ps1 | iex
 ```
 
 **Linux and macOS**
 
 ```sh
-curl -fsSL https://www.vaporsoft.dev/install.sh | sh
+curl -fsSL https://github.com/corderro-artz/vapor/releases/download/v0.4.0-alpha/install.sh | sh
 ```
 
-The script downloads vapor, checks it and runs `vapor setup`, which puts the `vapor` command on your `PATH`. Open a new terminal and you're ready. Running the line again brings vapor up to date.
+The script downloads vapor, checks it and runs `vapor setup`, which puts the `vapor` command on your `PATH`. Open a new terminal and you're ready. These commands install the version shown above. For another version, use the install scripts attached to that [GitHub release](https://github.com/corderro-artz/vapor/releases).
 
 ### Build it yourself
 
