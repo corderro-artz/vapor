@@ -9,6 +9,11 @@
     <!-- Without this, vapor would need the ICU library on Linux. -->
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+  <!-- The Intel Mac linker refuses a pointer in .NET 11's own Net.Security library (dotnet/runtime#136007).
+       Without chained fixups it takes it. Remove this once .NET has the fix. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'osx-x64'">
+    <LinkerArg Include="-Wl,-no_fixup_chains" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Vapor.Machine/Vapor.Machine.csproj" />
     <InternalsVisibleTo Include="Vapor.Cli.Tests" />
