@@ -91,6 +91,6 @@ Releases are immutable as well, so a published one can't be changed.
 All of it has been on since December 28, 2026. The files do nothing by themselves: after changing one, change the rule on GitHub too. `docs/handoff.md` says how to check them. These lines turn all of them on in a repository that has none, in PowerShell from this folder:
 
 ```powershell
-Get-ChildItem .github/rulesets/*.json | ForEach-Object { gh api -X POST repos/corderro-artz/vapor/rulesets --input $_.FullName }
-gh api -X PUT repos/corderro-artz/vapor/immutable-releases
+Get-ChildItem .github/rulesets/*.json | ForEach-Object { gh api -X POST repos/vaporsoft-dev/vapor/rulesets --input $_.FullName }
+gh api -X PUT repos/vaporsoft-dev/vapor/immutable-releases
 ```
