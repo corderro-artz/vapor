@@ -24,7 +24,7 @@ Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-s
 | Which .NET | .NET 11 | It is the latest, and C# 15 in it has two features this design uses. The long-term release, .NET 10, lasts no longer: Microsoft supports both [until November 14, 2028](https://dotnet.microsoft.com/en-US/platform/support/policy/dotnet-core) |
 | How libraries leave a project | `vapor add` only adds them. `remove` prints the exact `dotnet` or `npm` line | Your project file has one owner |
 | Signing on Windows | Unsigned at first | It is free. People who download the program in a browser get a strong SmartScreen warning. [Azure Artifact Signing](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options) can be added later, at about $9.99 a month, though signed programs also warn until they earn a reputation |
-| Where things live | The catalog in `vaporsoft-dev/vapor-catalog`, the code in `corderro-artz/vapor`. Both MIT | nfty is split the same way: its community gallery belongs to the organization and its code to your own account |
+| Where things live | The catalog in `vaporsoft-dev/vapor-catalog`, the code in `corderro-artz/vapor`. Both MIT | nfty is split the same way: its community gallery belongs to the organization and its code to your own account. Both moved to the organization on December 30, 2026: see [decisions.md](decisions.md) |
 
 ### How the parts fit
 
@@ -46,12 +46,12 @@ The catalog says what exists. `vapor` does the work on the computer. The website
 | What | Where |
 | --- | --- |
 | The catalog, its standard and its checks | `vaporsoft-dev/vapor-catalog` |
-| The code of vapor, its releases and this design | `corderro-artz/vapor` |
-| The website, with the install lines | `corderro-artz/corderro-artz.github.io` |
+| The code of vapor, its releases and this design | `vaporsoft-dev/vapor` |
+| The website, with the install lines | `vaporsoft-dev/vaporsoft-dev.github.io` |
 
 - **The catalog's address is built into every vapor.** An old copy on somebody's computer keeps asking there, so it can never move. The organization is the right owner for it.
 - **No secret goes from one repository to another.** The catalog looks for new releases itself, and only reads public ones. `docs/releases.md` in the catalog says how.
-- **The code can move later.** GitHub sends old download addresses on, as long as nobody makes a new repository called `corderro-artz/vapor`. Published catalog files hold that address for good.
+- **The code moved from `corderro-artz/vapor`.** GitHub sends old download addresses on, as long as nobody makes a new repository with that name. The published catalog files of the other products hold addresses like it for good.
 - **Each repository has its own version, changelog and protections.**
 - **vapor reads a catalog without signing in,** so a catalog has to be public, as yours is. `VAPOR_CATALOG` points vapor at a copy on the computer instead, for tests and for trying a change.
 
@@ -346,7 +346,7 @@ Stops with code 2 and prints `vapor add akira`.
   received  71c04de19a02…
 
   Nothing was changed. Try again, and if it happens twice, tell the publisher:
-  https://github.com/corderro-artz/nfty
+  https://github.com/vaporsoft-dev/nfty
 ```
 
 #### vapor add
@@ -547,11 +547,11 @@ An app takes its unpacked size twice after its first upgrade: about 200 MB each 
 **Installing it.** One line, from vaporsoft.dev:
 
 ```powershell
-irm https://www.vaporsoft.dev/install.ps1 | iex
+irm https://www.vaporsoft.dev/install/vapor.ps1 | iex
 ```
 
 ```bash
-curl -fsSL https://www.vaporsoft.dev/install.sh | sh
+curl -fsSL https://www.vaporsoft.dev/install/vapor.sh | sh
 ```
 
 The script is about 40 lines. It picks the right file from the GitHub release, checks it against the SHA-256 written in the script, unpacks it to a temporary folder and runs `vapor setup`. Downloading the file by hand and running `vapor setup` does the same.
@@ -895,7 +895,7 @@ require all six builds and tests.
 
 **The six files:** `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. GitHub has [free Arm machines for public repositories](https://github.blog/changelog/2025-08-07-arm64-hosted-runners-for-public-repositories-are-now-generally-available/), so each is built and tested on its own kind. The Linux files are built on Ubuntu 22.04. Ubuntu supports it until April 2027, so before then the build needs a newer base or a container.
 
-**What each download is called:** `vapor-<version>-win-x64.zip`, and `.tar.gz` on Linux and macOS, with one folder of the same name inside. The addresses start with `https://github.com/corderro-artz/vapor/releases/download/v<version>/`.
+**What each download is called:** `vapor-<version>-win-x64.zip`, and `.tar.gz` on Linux and macOS, with one folder of the same name inside. The addresses start with `https://github.com/vaporsoft-dev/vapor/releases/download/v<version>/`.
 
 **Actions from others** are named by commit and not by version, because a version can be pointed at something else.
 

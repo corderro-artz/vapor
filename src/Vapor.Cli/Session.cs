@@ -35,8 +35,8 @@ internal sealed class Session(HttpClient http, Computer computer, Log log, strin
     }
 
     private static string InstallLine => OperatingSystem.IsWindows()
-        ? "irm https://www.vaporsoft.dev/install.ps1 | iex"
-        : "curl -fsSL https://www.vaporsoft.dev/install.sh | sh";
+        ? "irm https://www.vaporsoft.dev/install/vapor.ps1 | iex"
+        : "curl -fsSL https://www.vaporsoft.dev/install/vapor.sh | sh";
 
     internal AppInstaller Installer() => computer.Installer(http, TimeProvider.System, log,
         () => Say("Another vapor is working. Waiting up to a minute."));

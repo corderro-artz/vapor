@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1-alpha
+
+- When a catalog is too new for this vapor, the install line it prints names the address the scripts are really at, `www.vaporsoft.dev/install/vapor.ps1` and `vapor.sh`. The old one was a page that doesn't exist.
+- The install scripts download from `vaporsoft-dev/vapor`, where the code lives now.
+
 ## 0.4.0-alpha
 
 - Put vapor itself in place with `vapor setup`, with `--check`, `--no-path` and `--allow-clash`. It copies vapor into its folder, adds the command folder to your `PATH`, makes missing commands, shortcuts and links again and clears away what a stopped run left.

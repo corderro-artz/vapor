@@ -10,12 +10,12 @@ One small program that installs what Vaporsoft offers: apps, themes, web apps an
 
 | What | Where |
 | --- | --- |
-| The code and the design | This repository, `corderro-artz/vapor`, public |
+| The code and the design | This repository, `vaporsoft-dev/vapor`, public |
 | The design | [design.md](design.md). Read "The plan", "Code structure" and the part for your step |
 | What was decided since | [decisions.md](decisions.md) |
 | The catalog standard | [catalog/SPEC.md](catalog/SPEC.md), a copy. The schemas beside it hold the exact lengths and patterns |
 | The catalog itself, with its checks | `vaporsoft-dev/vapor-catalog`, public |
-| The website | `corderro-artz/corderro-artz.github.io`, which serves vaporsoft.dev |
+| The website | `vaporsoft-dev/vaporsoft-dev.github.io`, which serves vaporsoft.dev |
 | How to work here | [CONTRIBUTING.md](../CONTRIBUTING.md): building, testing, code, branches, commits, versions, tags, pull requests |
 
 ## What is done
@@ -65,7 +65,7 @@ checks the format and proves that `Vapor.Core` can't read the disk.
 - Themes go through `IThemeTarget`, with VS Code and Zed first. vapor doesn't switch a program to the theme.
 - The browser installs web apps and always asks the person.
 - Windows files are unsigned at first.
-- The catalog in the organization, the code in the personal account.
+- The catalog and the code in the organization.
 
 If something in the design turns out not to work, stop, say what you found, and suggest the smallest change. Don't build around it quietly.
 
@@ -93,9 +93,9 @@ Every Vaporsoft repository has the same protections, and they come before any ot
 ### Check them
 
 ```sh
-gh api repos/corderro-artz/vapor/rulesets --jq '.[] | [.name, .enforcement]'
-gh api repos/corderro-artz/vapor/rules/branches/main --jq '.[].type'
-gh api repos/corderro-artz/vapor/immutable-releases --jq .enabled
+gh api repos/vaporsoft-dev/vapor/rulesets --jq '.[] | [.name, .enforcement]'
+gh api repos/vaporsoft-dev/vapor/rules/branches/main --jq '.[].type'
+gh api repos/vaporsoft-dev/vapor/immutable-releases --jq .enabled
 ```
 
 The first line has to show these four, all `active`:
@@ -112,30 +112,30 @@ The second has to show `deletion`, `non_fast_forward`, `pull_request` and `requi
 A rule can be on and still be an older one, so check the tag names too:
 
 ```sh
-id=$(gh api repos/corderro-artz/vapor/rulesets --jq '.[] | select(.name == "Version tags only") | .id')
-gh api repos/corderro-artz/vapor/rulesets/$id --jq '.conditions.ref_name.exclude | length, any(endswith("-beta.[2-9]"))'
+id=$(gh api repos/vaporsoft-dev/vapor/rulesets --jq '.[] | select(.name == "Version tags only") | .id')
+gh api repos/vaporsoft-dev/vapor/rulesets/$id --jq '.conditions.ref_name.exclude | length, any(endswith("-beta.[2-9]"))'
 ```
 
 This has to show 180 and `true`. If it shows 8, the rule still has the first patterns, which let `v1.2.3.4` and `v01.2.3` through and refuse `v1.2.100`. With 180 and `false` it still lets `v1.2.3-beta.0` and `v1.2.3-beta.1` through. Replace it with the file, and check again:
 
 ```sh
-gh api -X PUT repos/corderro-artz/vapor/rulesets/$id --input .github/rulesets/version-tags-only.json
+gh api -X PUT repos/vaporsoft-dev/vapor/rulesets/$id --input .github/rulesets/version-tags-only.json
 ```
 
 Never try a rule out by pushing a tag: one that gets through can't be deleted.
 
-Then do the same for the catalog, with `vaporsoft-dev/vapor-catalog` in place of `corderro-artz/vapor`. Its files are in its own `.github/rulesets/`.
+Then do the same for the catalog, with `vaporsoft-dev/vapor-catalog` in place of `vaporsoft-dev/vapor`. Its files are in its own `.github/rulesets/`.
 
 ### Turn on what is missing
 
 From a clone of that repository, one line for each file that is missing, and the last line for releases:
 
 ```sh
-gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/main-history.json
-gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/main-pull-request.json
-gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/version-tags-kept.json
-gh api -X POST repos/corderro-artz/vapor/rulesets --input .github/rulesets/version-tags-only.json
-gh api -X PUT repos/corderro-artz/vapor/immutable-releases
+gh api -X POST repos/vaporsoft-dev/vapor/rulesets --input .github/rulesets/main-history.json
+gh api -X POST repos/vaporsoft-dev/vapor/rulesets --input .github/rulesets/main-pull-request.json
+gh api -X POST repos/vaporsoft-dev/vapor/rulesets --input .github/rulesets/version-tags-kept.json
+gh api -X POST repos/vaporsoft-dev/vapor/rulesets --input .github/rulesets/version-tags-only.json
+gh api -X PUT repos/vaporsoft-dev/vapor/immutable-releases
 ```
 
 Check again afterwards. It counts as on when GitHub says so, not when the command ended well.
@@ -232,5 +232,5 @@ under WSL with the .NET runtime. The following checks are still open.
 
 - **The first release.** The owner runs the Release workflow. Until then the one-line install has nothing to download.
 - **vapor in the catalog.** After the release, `packages/vapor` needs the two files, with the commands `vapor` and `vaporsoft` and the hashes from `SHA256SUMS`. Ask the owner before changing the catalog. Until then `vapor upgrade` says that vapor is not in the catalog.
-- **The website** has to copy `install.ps1` and `install.sh` from the newest release to vaporsoft.dev.
+- **The website** has to copy `install.ps1` and `install.sh` from the newest release to `/install/vapor.ps1` and `/install/vapor.sh` on vaporsoft.dev.
 - **Zed needs a file.** Version 1.0.0 of the themes only has one for VS Code. "What a theme release needs" in the design says what to add.

@@ -1,4 +1,4 @@
-[![Vaporsoft](https://raw.githubusercontent.com/corderro-artz/corderro-artz.github.io/main/public/brand/vaporsoft/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
+[![Vaporsoft](https://raw.githubusercontent.com/vaporsoft-dev/vaporsoft-dev.github.io/main/public/brand/vaporsoft/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
 
 # vapor
 
@@ -6,8 +6,8 @@
 
 Tell vapor what you want and it takes care of the rest: it downloads the app, checks it, and puts it where you can use it. Later it can upgrade it, take you back a version, or remove it. It works on Windows, Linux and macOS, with the [Vaporsoft catalog](https://github.com/vaporsoft-dev/vapor-catalog) or one of your own.
 
-[![CI](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/vapor/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/corderro-artz/vapor)](LICENSE)
+[![CI](https://github.com/vaporsoft-dev/vapor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vaporsoft-dev/vapor/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/vaporsoft-dev/vapor)](LICENSE)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512bd4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](#get-vapor)
 
@@ -15,7 +15,7 @@ Tell vapor what you want and it takes care of the rest: it downloads the app, ch
 
 ## Get vapor
 
-Install vapor with one command, or [build it yourself](#build-it-yourself). The hosted installer currently serves [vapor 0.4.0-alpha](https://github.com/corderro-artz/vapor/releases/tag/v0.4.0-alpha).
+Install vapor with one command, or [build it yourself](#build-it-yourself). The hosted installer currently serves [vapor 0.4.0-alpha](https://github.com/vaporsoft-dev/vapor/releases/tag/v0.4.0-alpha).
 
 **Windows** (PowerShell)
 
@@ -29,7 +29,7 @@ irm https://www.vaporsoft.dev/install/vapor.ps1 | iex
 curl -fsSL https://www.vaporsoft.dev/install/vapor.sh | sh
 ```
 
-The script downloads vapor, checks it and runs `vapor setup`, which puts the `vapor` command on your `PATH`. Open a new terminal and you're ready. These commands install the version currently hosted on Vaporsoft. For a specific version, use the install scripts attached to its [GitHub release](https://github.com/corderro-artz/vapor/releases).
+The script downloads vapor, checks it and runs `vapor setup`, which puts the `vapor` command on your `PATH`. Open a new terminal and you're ready. These commands install the version currently hosted on Vaporsoft. For a specific version, use the install scripts attached to its [GitHub release](https://github.com/vaporsoft-dev/vapor/releases).
 
 ### Build it yourself
 
@@ -38,7 +38,7 @@ It takes a few minutes. **You'll need** the [.NET 11 SDK](https://dotnet.microso
 **Windows** (PowerShell)
 
 ```powershell
-git clone https://github.com/corderro-artz/vapor
+git clone https://github.com/vaporsoft-dev/vapor
 cd vapor
 dotnet publish src/Vapor.Cli -c Release -r win-x64 -o artifacts/native
 dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
@@ -48,7 +48,7 @@ dotnet publish src/Vapor.Launcher -c Release -r win-x64 -o artifacts/native
 **Linux**
 
 ```sh
-git clone https://github.com/corderro-artz/vapor
+git clone https://github.com/vaporsoft-dev/vapor
 cd vapor
 dotnet publish src/Vapor.Cli -c Release -r linux-x64 -o artifacts/native
 ./artifacts/native/vapor setup
@@ -112,7 +112,7 @@ You can also set these:
 
 ## Contributing
 
-Found a problem or have an idea? [Open an issue](https://github.com/corderro-artz/vapor/issues). To send a change, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a problem or have an idea? [Open an issue](https://github.com/vaporsoft-dev/vapor/issues). To send a change, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

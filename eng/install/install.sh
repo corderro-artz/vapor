@@ -19,7 +19,7 @@ main() {
     *) fail "there is no build for $(uname -s) on $(uname -m)." ;;
   esac
   name="vapor-$version-$platform"
-  from="${VAPOR_DOWNLOADS:-https://github.com/corderro-artz/vapor/releases/download/v$version}"
+  from="${VAPOR_DOWNLOADS:-https://github.com/vaporsoft-dev/vapor/releases/download/v$version}"
   temp=$(mktemp -d)
   trap 'rm -rf "$temp"' EXIT
   curl -fsSL -o "$temp/$name.tar.gz" "$from/$name.tar.gz" || fail "the download did not work."

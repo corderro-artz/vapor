@@ -2,6 +2,11 @@
 
 What was decided after [the design](design.md) was settled, newest first. The reasons for everything before that are in the design itself.
 
+## December 30, 2026: the move to the organization
+
+- **The code, its releases and the website belong to `vaporsoft-dev` now,** as the catalog did from the start. GitHub forwards the old addresses, so vapor 0.4.0-alpha's install scripts still find their downloads. Nobody may make a new `corderro-artz/vapor`, because that ends the forwarding.
+- **The website serves the install scripts as `/install/vapor.ps1` and `/install/vapor.sh`,** not at the top of the site as the design first had it.
+
 ## December 28, 2026: step 4
 
 - **A vapor put in place by hand has no hash of its download.** Its record holds 64 zeros, which is never taken for a changed hash. The install scripts pass the real one with the hidden `setup --sha256`.

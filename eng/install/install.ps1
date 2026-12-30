@@ -15,7 +15,7 @@
         default { throw "vapor was not installed: there is no build for Windows on $processor." }
     }
     $name = "vapor-$version-$platform"
-    $from = if ($env:VAPOR_DOWNLOADS) { $env:VAPOR_DOWNLOADS } else { "https://github.com/corderro-artz/vapor/releases/download/v$version" }
+    $from = if ($env:VAPOR_DOWNLOADS) { $env:VAPOR_DOWNLOADS } else { "https://github.com/vaporsoft-dev/vapor/releases/download/v$version" }
     $temp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
     New-Item -ItemType Directory $temp | Out-Null
     try {
